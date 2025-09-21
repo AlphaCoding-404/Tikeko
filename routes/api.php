@@ -2,6 +2,10 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\InscriptionController;
+use App\Http\Controllers\EvenementController;
+use App\Http\Controllers\BilletController;
+use App\Http\Controllers\PaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,7 +18,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+Route::post('/register', [InscriptionController::class, 'store']);
+Route::post('/login', [InscriptionController::class, 'login']);
 
+Route::get('/evenements', [EvenementController::class, 'index']);
+Route::get('/evenements/{id}', [EvenementController::class, 'show']);
+
+Route::middleware('auth:api')->get('/tickets', [BilletController::class, 'index']);
+Route::middleware('auth:api')->get('/tickets/{id}', [BilletController::class, 'show']);
+Route::middleware('auth:api')->post('/payments', [PaymentController::class, 'store']);
