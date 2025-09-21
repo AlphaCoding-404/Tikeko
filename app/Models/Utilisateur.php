@@ -9,7 +9,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Utilisateur extends Model
 {
-    use HasApiTokens, Notifiable; // note pour le token necéssaire
+    use HasApiTokens, Notifiable, HasFactory;// note pour le token necéssaire
     protected $table = 'utilisateurs';
     protected $fillable = ['nom','prenom','telephone','statut','mdp'];
 
