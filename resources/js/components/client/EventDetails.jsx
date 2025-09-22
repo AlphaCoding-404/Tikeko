@@ -15,6 +15,7 @@ export default function EventDetails() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
+  const baseUrl = "http://10.0.0.49:8000/storage/";
 
   // Détection du défilement pour le header
   useEffect(() => {
@@ -181,7 +182,7 @@ export default function EventDetails() {
       <main className="pt-16">
         <motion.div className="relative h-72 md:h-[500px] overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
           <img
-            src={evenement?.photoEvenement ? `http://10.0.0.141:8000/storage/${evenement.photoEvenement}` : "/placeholder.jpg"}
+            src={evenement?.photoEvenement ? `${baseUrl}${evenement.photoEvenement}` : "/placeholder.jpg"}
             alt={evenement?.titre || "Événement"}
             className="w-full h-full object-cover"
           />

@@ -141,7 +141,7 @@ export default function Ticket({ billet }) {
 
               <div className="mt-6 pt-4 border-t border-gray-800">
                 <p className="text-xs text-gray-500">
-                  Référence: {ticket.id} • Acheté le {ticket.date_de_payment}
+                  Référence: {ticket.id} • Acheté le {new Date(ticket.created_at).toLocaleDateString("fr-FR")}
                 </p>
               </div>
             </div>

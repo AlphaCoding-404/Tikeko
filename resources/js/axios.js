@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://10.0.0.141:8000/api",
+  baseURL: "http://10.0.0.49:8000/api",
 });
 
 // Intercepteur pour attacher le token à chaque requête

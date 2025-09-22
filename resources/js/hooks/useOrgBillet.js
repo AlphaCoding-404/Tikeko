@@ -1,24 +1,25 @@
 import { useState, useEffect } from "react";
-import { getOrganisateurEvents } from "../evenementService";
+import { getBilletsByEvent } from "../billetService";
 
 export const useBillets = (eventId) => {
   const [billets, setBillets] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!eventId) return; // si pas d'événement sélectionné
+    if (!eventId) return;
+
     const fetchBillets = async () => {
+      setLoading(true);
       try {
-        setLoading(true);
-        const response = await getOrganisateurEvents.get(`/evenement/${eventId}/billets`);
-        setBillets(response.data.data || []); // selon la structure API
-      } catch (err) {
-        console.error("Erreur fetch billets :", err);
+        const data = await getBilletsByEvent(eventId);
+        setBillets(data || []);
+      } catch (error) {
         setBillets([]);
       } finally {
         setLoading(false);
       }
     };
+
     fetchBillets();
   }, [eventId]);
 

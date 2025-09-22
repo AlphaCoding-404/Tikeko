@@ -24,7 +24,14 @@ Route::post('/login', [InscriptionController::class, 'login']);
 Route::get('/evenements', [EvenementController::class, 'index']);
 Route::get('/evenements/{id}', [EvenementController::class, 'show']);
 Route::get('/organisateur/{userId}/evenements', [EvenementController::class, 'mesEvenements']);
-Route::get('/evenement/{eventId}/billets', [BilletController::class, 'getBilletsByEvenement']);
+Route::get('/evenement/{id}/billets', [BilletController::class, 'getBilletsByEvent']);
+Route::prefix('billets')->group(function () {
+    // Récupérer un billet par qr_code
+    Route::get('/qr/{qr_code}', [BilletController::class, 'getByQrCode']);
+
+    // Valider un billet par qr_code
+    Route::post('/qr/{qr_code}/validate', [BilletController::class, 'validateTicket']);
+});
 
 Route::middleware('auth:api')->get('/tickets', [BilletController::class, 'index']);
 Route::middleware('auth:api')->get('/tickets/{id}', [BilletController::class, 'show']);

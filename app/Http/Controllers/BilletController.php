@@ -43,14 +43,66 @@ class BilletController extends Controller
 
         return response()->json($ticket);
     }
-     // GET /api/evenement/{eventId}/billets
-    public function getBilletsByEvenement($eventId)
+   
+    // Récupérer les billets d’un événement
+    public function getBilletsByEvent($eventId)
     {
-        $billets = Billet::where('evenement_id','client_id', $eventId)->get();
+        $billets = Billet::with(['client', 'evenement.tarif'])
+            ->where('evenement_id', $eventId)
+            ->get();
 
         return response()->json([
             'success' => true,
             'data' => $billets
+        ]);
+    }
+
+     // Récupérer un billet par qr_code
+    public function getByQrCode($qr_code)
+    {
+        $billet = Billet::with(['client', 'evenement', 'evenement.tarif'])
+            ->where('qr_code', $qr_code)
+            ->first();
+
+        if (!$billet) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Billet non trouvé'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $billet
+        ]);
+    }
+
+    // Valider un billet
+    public function validateTicket(Request $request, $qr_code)
+    {
+        $billet = Billet::where('qr_code', $qr_code)->first();
+
+        if (!$billet) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Billet non trouvé'
+            ], 404);
+        }
+
+        if ($billet->etat === 'utilisé') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Billet déjà validé'
+            ], 400);
+        }
+
+        $billet->etat = 'utilisé';
+        $billet->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Billet validé avec succès',
+            'data' => $billet
         ]);
     }
 }

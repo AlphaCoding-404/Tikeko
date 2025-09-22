@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge,setRecharge] = useState(true);
-  const baseUrl = "http://10.0.0.141:8000/storage/";
+  const baseUrl = "http://10.0.0.49:8000/storage/";
     // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -154,6 +154,10 @@ export default function Home() {
                   <Ticket className="w-4 h-4" />
                   <span>Mes billets</span>
                 </Link>
+                 <Link to="/profile" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
+                    <User className="w-4 h-4" />
+                    <span>Profil</span>
+                </Link>
                 <button
                   onClick={handleRoleNavigation}
                   className="flex items-center space-x-1 hover:text-white transition hover:scale-105"
@@ -170,8 +174,10 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      <User className="w-4 h-4" />
-                      <span>Profil</span>
+                      <Link to="/profile" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
+                        <User className="w-4 h-4" />
+                        <span>Profil</span>
+                      </Link>
                     </>
                   )}
                 </button>
@@ -375,6 +381,7 @@ export default function Home() {
                 >
                   Mes billets
                 </Link>
+                
               ) : (
                 <Link
                   to="/register"
@@ -588,7 +595,7 @@ export default function Home() {
                         className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                       <span className="absolute top-3 right-3 bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold shadow-md">
-                      {event.tarif?.montant} Ar
+                      {event.tarif?.montant} MGA
                       </span>
                       <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-gray-900 to-transparent"></div>
                     </div>
