@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge,setRecharge] = useState(true);
-  const baseUrl = "http://10.0.0.141:8000/storage/images/";
+  const baseUrl = "http://192.168.137.89:8000/storage/images/";
     // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -454,7 +454,7 @@ export default function Home() {
                 <Link to={`/event/${event.id}`} className="px-2 block focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-2xl">
                   <div className="relative rounded-2xl overflow-hidden shadow-2xl group">
                     <img
-                      src={`http://10.0.0.141:8000/storage/${event.photoEvenement}`}
+                      src={`${baseUrl}${event.photoEvenement}`}
                       alt={event.titre}
                       className="w-full h-60 md:h-72 object-cover transition-transform duration-500 group-hover:scale-110"
                     />
@@ -583,7 +583,7 @@ export default function Home() {
                   >
                     <div className="relative overflow-hidden">
                       <img
-                        src={`http://10.0.0.141:8000/storage/${event.photoEvenement}`}
+                        src={`${baseUrl}${event.photoEvenement}`}
                         alt={event.titre}
                         className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
                       />
