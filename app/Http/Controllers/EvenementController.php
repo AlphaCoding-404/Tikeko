@@ -22,4 +22,14 @@ class EvenementController extends Controller
 
         return response()->json($evenement);
         }
+    // Récupérer les événements liés à un organisateur
+    public function mesEvenements($userId)
+    {
+        $evenements = Evenement::where('organisateur_id', $userId)->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $evenements
+        ], 200);
+    }
 }

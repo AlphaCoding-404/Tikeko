@@ -43,4 +43,14 @@ class BilletController extends Controller
 
         return response()->json($ticket);
     }
+     // GET /api/evenement/{eventId}/billets
+    public function getBilletsByEvenement($eventId)
+    {
+        $billets = Billet::where('evenement_id','client_id', $eventId)->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $billets
+        ]);
+    }
 }
