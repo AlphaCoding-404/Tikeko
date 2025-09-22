@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge,setRecharge] = useState(true);
-  const baseUrl = "http://192.168.137.89:8000/storage/images/";
+  const baseUrl = "http://10.0.0.141:8000/storage/";
     // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 

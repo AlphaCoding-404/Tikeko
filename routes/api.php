@@ -23,6 +23,8 @@ Route::post('/login', [InscriptionController::class, 'login']);
 
 Route::get('/evenements', [EvenementController::class, 'index']);
 Route::get('/evenements/{id}', [EvenementController::class, 'show']);
+Route::get('/organisateur/{userId}/evenements', [EvenementController::class, 'mesEvenements']);
+Route::get('/evenement/{eventId}/billets', [BilletController::class, 'getBilletsByEvenement']);
 
 Route::middleware('auth:api')->get('/tickets', [BilletController::class, 'index']);
 Route::middleware('auth:api')->get('/tickets/{id}', [BilletController::class, 'show']);
