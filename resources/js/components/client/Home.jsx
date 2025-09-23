@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge,setRecharge] = useState(true);
-  const baseUrl = "http://10.0.0.49:8000/storage/";
+  const baseUrl = "   https://foilable-imbricative-leota.ngrok-free.dev/storage/";
     // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -153,10 +153,6 @@ export default function Home() {
                 <Link to="/tickets" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
                   <Ticket className="w-4 h-4" />
                   <span>Mes billets</span>
-                </Link>
-                 <Link to="/profile" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
-                    <User className="w-4 h-4" />
-                    <span>Profil</span>
                 </Link>
                 <button
                   onClick={handleRoleNavigation}

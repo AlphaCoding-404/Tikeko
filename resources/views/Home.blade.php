@@ -10,7 +10,7 @@
 </head>
 <body class="bg-gray-50">
     <div id="app"></div> {{-- React s'injecte ici --}}
-
+   
 </body>
 </html>
 

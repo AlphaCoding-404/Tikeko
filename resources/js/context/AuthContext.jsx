@@ -1,27 +1,22 @@
 import React, { createContext, useState, useEffect } from "react";
 
-// Création du contexte
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true); // 👈 pour savoir si on recharge localStorage
 
-  // Charger l'utilisateur et le token depuis le localStorage au démarrage
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     const storedToken = localStorage.getItem("token");
 
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
+    if (storedUser) setUser(JSON.parse(storedUser));
+    if (storedToken) setToken(storedToken);
 
-    if (storedToken) {
-      setToken(storedToken);
-    }
+    setLoading(false); // ✅ terminé
   }, []);
 
-  // Fonction login
   const login = (userData, authToken) => {
     setUser(userData);
     setToken(authToken);
@@ -29,7 +24,6 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("token", authToken);
   };
 
-  // Fonction logout
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -38,7 +32,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

@@ -16,9 +16,7 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
-        hmr: {
-            host: '10.0.0.49', // VOTRE IP LOCALE
-            protocol: 'ws'
-        },
+        https: true, // important
+        origin: 'https://foilable-imbricative-leota.ngrok-free.dev',
     },
-});
+    });

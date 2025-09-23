@@ -98,7 +98,7 @@ export default function Payment() {
           </div>
           <div className="flex justify-between items-center pt-3 border-t border-gray-800">
             <span className="text-sm">1 billet</span>
-            <span className="font-bold text-lg">{evenement.tarif?.montant} Ar</span>
+            <span className="font-bold text-lg">{evenement.tarif?.montant} MGA</span>
           </div>
         </motion.div>
 
