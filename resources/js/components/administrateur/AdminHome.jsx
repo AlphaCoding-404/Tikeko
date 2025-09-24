@@ -5,6 +5,7 @@ import {
 import React, { useState, useEffect, useContext } from 'react';
 import AdminEvents from './AdminEvents';
 import AdminUsers from './AdminUsers';
+import AdminSuperUsers from './AdminSuperUsers';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -97,13 +98,21 @@ export default function AdminDashboard() {
 
   const renderContent = () => {
     switch(activeTab) {
-      case 'events': return <AdminEvents />;
-      case 'users': return <AdminUsers />;
+      case 'events': 
+        return <AdminEvents />;
+      case 'users': 
+        if (user?.statut === 'administrateur') {
+          return <AdminUsers />;
+        } else if (user?.statut === 'super_utilisateur') {
+          return <AdminSuperUsers />;
+        }
+        return <div className="text-gray-400">Accès non autorisé</div>;
       case 'payments':
         return <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800 text-gray-400 text-center py-12">Historique des paiements à implémenter</div>;
       case 'settings':
         return <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800 text-gray-400 text-center py-12">Configuration système à implémenter</div>;
-      default: return renderDashboard();
+      default: 
+        return renderDashboard();
     }
   };
 
@@ -116,7 +125,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-950 text-gray-200">
       {/* Header fixe */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-gray-900 shadow-md border-b border-gray-800 flex justify-between items-center px-4 py-3 h-16">
-        <h1 className="text-xl font-bold text-white truncate">Bienvenue Jena Dupont</h1>
+        <h1 className="text-xl font-bold text-white truncate">Bienvenue {user?.nom} {user?.prenom}</h1>
         <div className="flex items-center space-x-3">
           <button className="relative p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white">
             <Bell size={20} />
@@ -140,7 +149,12 @@ export default function AdminDashboard() {
             {[
               { key: 'dashboard', label: 'Tableau de bord', icon: BarChart3 },
               { key: 'events', label: 'Événements', icon: Calendar },
-              { key: 'users', label: 'Organisateurs', icon: Users },
+              { 
+                key: 'users', 
+                label: user?.statut === 'administrateur' ? 'Organisateurs' : 
+                       user?.statut === 'super_utilisateur' ? 'Utilisateurs' : 'Utilisateurs', 
+                icon: Users 
+              },
               { key: 'payments', label: 'Paiements', icon: CreditCard },
               { key: 'settings', label: 'Paramètres', icon: Settings },
             ].map(tab => {

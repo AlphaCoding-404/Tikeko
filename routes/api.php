@@ -6,6 +6,8 @@ use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\EvenementController;
 use App\Http\Controllers\BilletController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\AdminEvenementController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -36,3 +38,9 @@ Route::prefix('billets')->group(function () {
 Route::middleware('auth:api')->get('/tickets', [BilletController::class, 'index']);
 Route::middleware('auth:api')->get('/tickets/{id}', [BilletController::class, 'show']);
 Route::middleware('auth:api')->post('/payments', [PaymentController::class, 'store']);
+
+// Route API pour les événements filtrés par administrateur
+Route::get('/evenements', [AdminEvenementController::class, 'index']);
+
+// Pour le reste des actions CRUD (store, show, update, destroy)
+Route::apiResource('evenements', AdminEvenementController::class)->except(['index']);
