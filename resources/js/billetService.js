@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "   https://foilable-imbricative-leota.ngrok-free.dev/api";
+const API_URL = "http://10.0.0.49:8000/api";
 
 export const getBilletsByEvent = async (eventId) => {
   try {

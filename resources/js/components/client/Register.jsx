@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react"; // <-- import pour l'icône
 import useAuth from "../../hooks/useAuth";
 
 export default function Register() {
@@ -39,7 +40,14 @@ export default function Register() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950 text-gray-200 p-4">
       <div className="bg-gray-900 p-6 rounded-2xl shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center">Inscription</h2>
+
+        {/* Header avec icône de retour */}
+        <div className="flex items-center mb-4">
+          <button onClick={() => navigate("/")} className="mr-2">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h2 className="text-2xl font-bold text-center flex-1">Inscription</h2>
+        </div>
 
         {success && <div className="bg-green-900 text-green-200 p-3 rounded-lg mb-4">{success}</div>}
         {errors.general && <div className="bg-red-900 text-red-200 p-3 rounded-lg mb-4">{errors.general}</div>}

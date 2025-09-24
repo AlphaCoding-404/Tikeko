@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge,setRecharge] = useState(true);
-  const baseUrl = "   https://foilable-imbricative-leota.ngrok-free.dev/storage/";
+  const baseUrl = "http://10.0.0.49:8000/storage/";
     // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -170,10 +170,13 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      <Link to="/profile" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
-                        <User className="w-4 h-4" />
-                        <span>Profil</span>
-                      </Link>
+                     <button
+                        onClick={logout}
+                        className="flex items-center space-x-2 text-gray-300 hover:text-white transition py-2"
+                      >
+                        <LogOut className="w-5 h-5" />
+                        <span>Déconnexion</span>
+                      </button>
                     </>
                   )}
                 </button>
@@ -285,12 +288,7 @@ export default function Home() {
                             <Scan className="w-5 h-5" />
                             <span>Espace Organisateur</span>
                           </>
-                        ) : (
-                          <>
-                            <User className="w-5 h-5" />
-                            <span>Mon Profil</span>
-                          </>
-                        )}
+                        ) : null}
                       </button>
                       <button
                         onClick={logout}

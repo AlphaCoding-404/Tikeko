@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
+import { ArrowLeft } from "lucide-react"; // <-- import pour l'icône
 
 export default function Login() {
   const [telephone, setTelephone] = useState("");
@@ -10,7 +11,6 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // Validation simple
   const validateForm = () => {
     const newErrors = {};
     if (!telephone || telephone.replace(/\D/g, "").length < 10) newErrors.telephone = "Numéro invalide";
@@ -28,7 +28,6 @@ export default function Login() {
 
     try {
       const phoneDigits = telephone.replace(/\D/g, "");
-      //Envoye du numéro de téléphone sans espace et du mot de passe
       const res = await login({ telephone: phoneDigits, mdp: password });
 
       if (res?.user) {
@@ -56,7 +55,17 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-950 text-gray-200 p-4">
       <div className="bg-gray-900 p-6 rounded-2xl shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center">Connexion</h2>
+        {/* Titre avec icône retour */}
+        <div className="flex items-center mb-6">
+          <button
+            onClick={() => navigate("/")}
+            className="mr-2 text-gray-400 hover:text-gray-200 text-lg font-bold"
+            aria-label="Retour à l'accueil"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h2 className="text-2xl font-bold text-center flex-1">Connexion</h2>
+        </div>
 
         {errors.general && (
           <div className="bg-red-900 text-red-200 p-3 rounded-lg mb-4">{errors.general}</div>

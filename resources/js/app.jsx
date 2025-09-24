@@ -10,7 +10,6 @@ import Login from "./components/client/Login";
 import Register from "./components/client/Register";
 import EventDetails from "./components/client/EventDetails";
 import Tickets from "./components/client/Tickets";
-import Profile from "./components/client/Profile";
 import Payment from "./components/client/Payment";
 import OrganisateurDashboard from "./components/organisateur/OrgHome"
 import AdminDashboard from "./components/administrateur/AdminHome"
@@ -36,14 +35,6 @@ function App() {
             element={
               <PrivateRoute>
                 <Tickets />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              <PrivateRoute>
-                <Profile />
               </PrivateRoute>
             }
           />

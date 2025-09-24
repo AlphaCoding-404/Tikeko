@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite'
+import tailwindcss from '@tailwindcss/vite';
+
 
 export default defineConfig({
     plugins: [
@@ -12,11 +13,13 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-    server: {
+   server: {
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
-        https: true, // important
-        origin: 'https://foilable-imbricative-leota.ngrok-free.dev',
+        hmr: {
+            host: '10.0.0.49', // VOTRE IP LOCALE
+            protocol: 'ws'
+        },
     },
-    });
+});

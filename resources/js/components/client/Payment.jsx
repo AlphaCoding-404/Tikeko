@@ -74,7 +74,7 @@ export default function Payment() {
     <div className="min-h-screen bg-gray-950 text-gray-200">
       {/* Header */}
       <div className="p-4 border-b border-gray-800 flex items-center">
-        <button onClick={() => navigate(-1)} className="p-2 mr-2">
+        <button onClick={() => navigate("/")} className="p-2 mr-2">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-semibold">Finaliser le paiement</h1>

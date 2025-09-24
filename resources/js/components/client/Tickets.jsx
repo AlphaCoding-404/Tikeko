@@ -5,11 +5,14 @@ import useTickets from "../../hooks/useTickets";
 import { motion } from "framer-motion";
 import { Download, Calendar, MapPin, Clock, User } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
+import { ArrowLeft } from "lucide-react"; // ajoute cette importation
+import { useNavigate } from "react-router-dom";
 
 export default function Ticket({ billet }) {
   const { id } = useParams();
   const { user } = useContext(AuthContext);
   const { tickets, loading, error } = useTickets();
+   const navigate = useNavigate();
 
   if (loading) {
     return (
@@ -50,6 +53,13 @@ export default function Ticket({ billet }) {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200 py-8">
       <div className="container mx-auto px-4 max-w-md">
+         {/* Header avec bouton retour */}
+        <div className="p-2 border-b border-gray-800 flex items-center mb-2">
+          <button onClick={() => navigate("/")} className="p-2 mr-2">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-xl font-semibold">Retour à l'accueil</h1>
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

@@ -15,7 +15,7 @@ export default function EventDetails() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
-  const baseUrl = "   https://foilable-imbricative-leota.ngrok-free.dev/storage/";
+  const baseUrl = "http://10.0.0.49:8000/storage/";
 
   // Détection du défilement pour le header
   useEffect(() => {
@@ -87,10 +87,6 @@ export default function EventDetails() {
             <Link to="/tickets" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
               <Ticket className="w-4 h-4" />
               <span>Mes tickets</span>
-            </Link>
-            <Link to="/profile" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
-              <User className="w-4 h-4" />
-              <span>Profil</span>
             </Link>
           </nav>
 
