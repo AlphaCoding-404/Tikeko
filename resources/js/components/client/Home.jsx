@@ -481,7 +481,7 @@ export default function Home() {
                       </div>
                       <div className="flex justify-between items-center mt-3">
                         <span className="bg-gray-900/70 text-white text-sm px-3 py-1.5 rounded-full font-medium">
-                           {event.tarif?.montant}
+                           {event.tarif?.montant.toLocaleString()} MGA
                         </span>
                         <span className="flex items-center text-sm text-white bg-gray-900/70 px-2 py-1 rounded-full">
                           <Star className="w-4 h-4 mr-1 text-yellow-400 fill-current" />
@@ -561,7 +561,7 @@ export default function Home() {
           transition={{ duration: 0.5, delay: 1.6 }}
         >
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl md:text-3xl font-bold">Tous les événements</h2>
+            <h2 id="all-events" className="text-2xl md:text-3xl font-bold">Tous les événements</h2>
             <div className="text-sm text-gray-400">
               {filteredEvents.length} {filteredEvents.length === 1 ? 'événement' : 'événements'} trouvés
             </div>
@@ -589,7 +589,7 @@ export default function Home() {
                         className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                       <span className="absolute top-3 right-3 bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold shadow-md">
-                      {event.tarif?.montant} MGA
+                      {event.tarif?.montant.toLocaleString()} MGA
                       </span>
                       <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-gray-900 to-transparent"></div>
                     </div>

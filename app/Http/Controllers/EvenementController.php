@@ -9,7 +9,8 @@ class EvenementController extends Controller
 {
     public function index()
     {
-        $evenements = Evenement::with('tarif')->get();
+        // A modifier pour afficher que les évnéments avec le champs actif
+        $evenements = Evenement::with('tarif')->where('etat', 'actif')->get();
         return response()->json($evenements);
     }
      public function show($id)

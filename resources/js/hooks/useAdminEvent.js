@@ -12,7 +12,7 @@ export function useEvenements() {
 
     try {
       setLoading(true);
-      const { data } = await api.get("/api/evenements", {
+      const { data } = await api.get("/api/AdminEvenements", {
         params: { admin_id: user.id } // 🔹 envoie l'ID de l'admin
       });
 
@@ -29,33 +29,43 @@ export function useEvenements() {
     fetchEvenements();
   }, [user]);
 
-  const addEvenement = async (payload) => {
+  const addEvenement = async (formData) => {
     try {
-      const { data } = await api.post("/api/evenements", payload);
-      if (data.administrateur_id === user.id) {
-        setEvenements(prev => [...prev, data]);
-      }
-    } catch (error) {
-      console.error("Erreur lors de l’ajout de l’événement", error);
+      const { data } = await api.post("/api/AdminEvenements", formData, {
+        headers: { Accept: "application/json" },
+      });
+      setEvenements(prev => [...prev, data]);
+    } catch (err) {
+      console.error(err.response?.data || err);
     }
   };
 
-  const updateEvenement = async (id, payload) => {
-    try {
-      const { data } = await api.put(`/api/evenements/${id}`, payload);
-      if (data.administrateur_id === user.id) {
-        setEvenements(prev => prev.map(e => (e.id === id ? data : e)));
-      } else {
-        setEvenements(prev => prev.filter(e => e.id !== id));
-      }
-    } catch (error) {
-      console.error("Erreur lors de la mise à jour de l’événement", error);
+  useEffect(() => {
+    fetchEvenements();
+  }, [user]);
+
+
+
+ const updateEvenement = async (id, formData) => {
+  try {
+    const { data } = await api.post(`/api/AdminEvenements/${id}?_method=PUT`, formData, {
+      headers: { "Accept": "application/json" },
+    });
+
+    // Mettre à jour localement
+    if (data.administrateur_id === user.id) {
+      setEvenements(prev => prev.map(e => (e.id === id ? data : e)));
+    } else {
+      setEvenements(prev => prev.filter(e => e.id !== id));
     }
-  };
+  } catch (error) {
+    console.error("Erreur lors de la mise à jour de l’événement", error.response?.data || error);
+  }
+};
 
   const deleteEvenement = async (id) => {
     try {
-      await api.delete(`/api/evenements/${id}`);
+      await api.delete(`/api/AdminEvenements/${id}`);
       setEvenements(prev => prev.filter(e => e.id !== id));
     } catch (error) {
       console.error("Erreur lors de la suppression de l’événement", error);

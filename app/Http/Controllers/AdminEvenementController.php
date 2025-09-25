@@ -10,6 +10,7 @@ class AdminEvenementController extends Controller
    // AdminEvenementController.php
 public function index(Request $request)
 {
+     
     // Récupérer l'ID de l'admin depuis le frontend
     $adminId = $request->query('admin_id');
 
@@ -27,7 +28,7 @@ public function index(Request $request)
     return response()->json($evenements);
 }
 
-    // Créer un événement
+// Créer un événement
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -38,20 +39,31 @@ public function index(Request $request)
             'categorie' => 'required|string|max:100',
             'description' => 'required|string',
             'longDescription' => 'nullable|string',
-            'photoEvenement' => 'nullable|string',
-            'videoEvenement' => 'nullable|string',
+            'photoEvenement' => 'nullable|file|mimes:jpg,jpeg,png,gif',
+            'videoEvenement' => 'nullable|file|mimes:mp4,avi,mov,wmv|max:20000',
             'evaluation' => 'nullable|numeric|min:0|max:5',
-            'etat' => 'in:active,draft,cancelled',
+            'etat' => 'in:en approbation',
             'nombre_de_place' => 'required|integer|min:1',
             'organisateur_id' => 'required|exists:utilisateurs,id',
-            'administration_id' => 'required|exists:administrations,id',
+            'administrateur_id' => 'required|exists:utilisateurs,id',
             'tarif_id' => 'required|exists:tarifs,id',
         ]);
+
+        // Upload image
+        if ($request->hasFile('photoEvenement')) {
+            $validated['photoEvenement'] = $request->file('photoEvenement')->store('images', 'public');
+        }
+
+        // Upload vidéo
+        if ($request->hasFile('videoEvenement')) {
+            $validated['videoEvenement'] = $request->file('videoEvenement')->store('videos', 'public');
+        }
 
         $event = Evenement::create($validated);
 
         return response()->json($event, 201);
     }
+
 
     // Voir un événement
     public function show($id)
@@ -66,21 +78,31 @@ public function index(Request $request)
         $event = Evenement::findOrFail($id);
 
         $validated = $request->validate([
-            'titre' => 'sometimes|string|max:255',
-            'dateEvenement' => 'sometimes|date',
-            'heure' => 'sometimes',
-            'lieu' => 'sometimes|string|max:255',
-            'categorie' => 'sometimes|string|max:100',
-            'description' => 'sometimes|string',
+            'titre' => 'required|string|max:255',
+            'dateEvenement' => 'required|date',
+            'heure' => 'required',
+            'lieu' => 'required|string|max:255',
+            'categorie' => 'required|string|max:100',
+            'description' => 'required|string',
             'longDescription' => 'nullable|string',
-            'photoEvenement' => 'nullable|string',
-            'videoEvenement' => 'nullable|string',
+            'photoEvenement' => 'nullable|file|mimes:jpg,jpeg,png,gif',
+            'videoEvenement' => 'nullable|file|mimes:mp4,avi,mov,wmv|max:20000',
             'evaluation' => 'nullable|numeric|min:0|max:5',
-            'nombre_de_place' => 'sometimes|integer|min:1',
-            'organisateur_id' => 'sometimes|exists:utilisateurs,id',
-            'administration_id' => 'sometimes|exists:administrations,id',
-            'tarif_id' => 'sometimes|exists:tarifs,id',
+            'nombre_de_place' => 'required|integer|min:1',
+            'organisateur_id' => 'required|exists:utilisateurs,id',
+            'administrateur_id' => 'required|exists:utilisateurs,id',
+            'tarif_id' => 'required|exists:tarifs,id',
         ]);
+
+        // Upload image
+        if ($request->hasFile('photoEvenement')) {
+            $validated['photoEvenement'] = $request->file('photoEvenement')->store('images', 'public');
+        }
+
+        // Upload vidéo
+        if ($request->hasFile('videoEvenement')) {
+            $validated['videoEvenement'] = $request->file('videoEvenement')->store('videos', 'public');
+        }
 
         // Empêcher la modif de l'état
         unset($validated['etat']);

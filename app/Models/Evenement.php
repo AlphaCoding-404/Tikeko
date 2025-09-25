@@ -24,7 +24,7 @@ class Evenement extends Model
         'etat',
         'nombre_de_place',
         'organisateur_id',
-        'administration_id',
+        'administrateur_id',
         'tarif_id'
     ];
 

@@ -1,46 +1,28 @@
 import React, { useState } from 'react';
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from 'lucide-react';
+import { useEffect } from 'react';
 
 export default function AdminUsers() {
-  const [events, setEvents] = useState([
-    {
-       id: 1,
-       nom: "Zoky",
-       prenom: "Jean Jack",
-       telephone: "034 00 000 01",
-       statut: "admin",
-       mdp: "admin123"
-    },
-    {
-        id: 2,
-        nom: "Organisateur",
-        prenom: "Event",
-        telephone: "034 00 000 02",
-        statut: "organisateur",
-        mdp: "org123"
-    },
-    {
-        id: 3,
-        nom: "Client",
-        prenom: "Test",
-        telephone: "034 00 000 03",
-        statut: null,
-        mdp: "cltient123"
-    }
-  ]);
-
+  const [organisateurs, setOrganisateurs] = useState([]);
+ 
   const getStatusColor = (status) => {
     switch (status) {
       case 'active':
         return 'text-green-400 bg-green-900/20';
       case 'draft':
         return 'text-yellow-400 bg-yellow-900/20';
-      case 'cancelled':
+      case 'annulé':
         return 'text-red-400 bg-red-900/20';
       default:
         return 'text-gray-400 bg-gray-900/20';
     }
   };
+
+  useEffect(() => {
+    fetch("/api/organisateurs")
+      .then((res) => res.json())
+      .then((data) => setOrganisateurs(data));
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -79,24 +61,20 @@ export default function AdminUsers() {
                 <th className="pb-3 text-gray-400 font-medium">Numéro de téléphone</th>
                 <th className="pb-3 text-gray-400 font-medium">statuts</th>
                 <th className="pb-3 text-gray-400 font-medium">Actions</th>
-                <th className="pb-3 text-gray-400 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {events.map(event => (
-                <tr key={event.id} className="border-b border-gray-800">
+              {organisateurs.map(org => (
+                <tr key={org.id} className="border-b border-gray-800">
                   <td className="py-4">
-                    <div className="font-medium text-white">{event.nom}</div>
+                    <div className="font-medium text-white">{org.nom}</div>
                   </td>
-                  <td className="py-4 text-gray-300">{event.prenom}</td>
-                  <td className="py-4 text-gray-300">{event.telephone}</td>
+                  <td className="py-4 text-gray-300">{org.prenom}</td>
+                  <td className="py-4 text-gray-300">{org.telephone}</td>
                   <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(event.statut)}`}>
-                      {event.statut === 'active' ? 'Actif' : event.statut === 'draft' ? 'Brouillon' : 'Annulé'}
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(org.statut)}`}>
+                      {org.statut}
                     </span>
-                  </td>
-                  <td className="py-4 text-gray-300">
-                    {event.ticketsSold}/{event.statut}
                   </td>
                   <td className="py-4">
                     <div className="flex space-x-2">

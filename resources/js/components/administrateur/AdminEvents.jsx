@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useEvenements } from "../../hooks/useAdminEvent";
 import ModalVoirEvenement from "./ModalVoirEvenement";
@@ -9,8 +9,24 @@ import ModalAddEvenement from "./ModalAddEvenement";
 export default function AdminEvents() {
   const { evenements, loading, addEvenement, updateEvenement, deleteEvenement } = useEvenements();
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [modalType, setModalType] = useState(null); // 'voir' | 'edit' | 'delete'
+  const [modalType, setModalType] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [organisateurs, setOrganisateurs] = useState([]);
+  const [tarifs, setTarifs] = useState([]);
+  const [refreshKey, setRefreshKey] = useState(0); // 🔹 clé pour forcer refresh
+
+  // Fetch organisateurs et tarifs
+  useEffect(() => {
+    fetch("/api/organisateurs")
+      .then(res => res.json())
+      .then(data => setOrganisateurs(data))
+      .catch(err => console.error(err));
+
+    fetch("/api/tarifs")
+      .then(res => res.json())
+      .then(data => setTarifs(data))
+      .catch(err => console.error(err));
+  }, []);
 
   const openModal = (type, event) => {
     setSelectedEvent(event);
@@ -20,8 +36,41 @@ export default function AdminEvents() {
   const closeModal = () => {
     setSelectedEvent(null);
     setModalType(null);
+    setIsAddModalOpen(false);
   };
 
+  // Ajout d'un événement avec refresh
+  const handleAddEvenement = async (formData) => {
+    try {
+      await addEvenement(formData);
+      setIsAddModalOpen(false);
+      setRefreshKey(prev => prev + 1); // 🔹 force refresh
+    } catch (error) {
+      console.error("Erreur lors de l'ajout de l'événement", error);
+    }
+  };
+
+  // Modification d'un événement avec refresh
+  const handleUpdateEvenement = async (id, updatedData) => {
+    try {
+      await updateEvenement(id, updatedData);
+      setRefreshKey(prev => prev + 1); // 🔹 force refresh
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour de l'événement", error);
+    }
+  };
+
+  // Suppression d'un événement avec refresh
+  const handleDeleteEvenement = async (id) => {
+    try {
+      await deleteEvenement(id);
+      setRefreshKey(prev => prev + 1); // 🔹 force refresh
+    } catch (error) {
+      console.error("Erreur lors de la suppression de l'événement", error);
+    }
+  };
+
+  // Couleur selon statut
   const getStatusColor = (status) => {
     switch (status) {
       case "active": return "text-green-400 bg-green-900/20";
@@ -34,7 +83,7 @@ export default function AdminEvents() {
   if (loading) return <p className="text-gray-400">Chargement...</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" key={refreshKey}>
       {/* Header */}
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-white">Gestion des Événements</h2>
@@ -47,8 +96,8 @@ export default function AdminEvents() {
         </button>
       </div>
 
-      {/* Tableau */}
-      <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+      {/* Tableau des événements */}
+      <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800 overflow-auto">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-gray-700">
@@ -98,7 +147,7 @@ export default function AdminEvents() {
         <ModalEditEvenement
           event={selectedEvent}
           onClose={closeModal}
-          onSave={(updated) => updateEvenement(selectedEvent.id, updated)}
+          onSave={(updated) => handleUpdateEvenement(selectedEvent.id, updated)}
         />
       )}
 
@@ -106,17 +155,16 @@ export default function AdminEvents() {
         <ModalDeleteEvenement
           event={selectedEvent}
           onClose={closeModal}
-          onDelete={deleteEvenement}
+          onDelete={handleDeleteEvenement}
         />
       )}
 
       {isAddModalOpen && (
         <ModalAddEvenement
-          onClose={() => setIsAddModalOpen(false)}
-          onAdd={async (newEvent) => {
-            await addEvenement(newEvent);
-            setIsAddModalOpen(false);
-          }}
+          onClose={closeModal}
+          onAdd={handleAddEvenement}
+          organisateurs={organisateurs}
+          tarifs={tarifs}
         />
       )}
     </div>
