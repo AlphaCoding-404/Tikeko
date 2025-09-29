@@ -1,6 +1,7 @@
 import React, { useState, useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { CheckCircle } from "lucide-react";
+import Select from "react-select";
 
 export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarifs }) {
   const { user } = useContext(AuthContext);
@@ -18,19 +19,25 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
     evaluation: "",
     nombre_de_place: 1,
     etat: "en approbation",
-    organisateur_id: "",
-    administrateur_id: user?.id,
     tarif_id: "",
+    staff: [], // IDs des organisateurs sur le terrain
   });
 
   const [success, setSuccess] = useState(false);
 
+  // Préparer les options pour react-select
+  const staffOptions = organisateurs.map(o => ({
+    value: o.id,
+    label: `${o.nom} ${o.prenom}`
+  }));
+
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
+
     if (type === "file") {
-      setFormData((prev) => ({ ...prev, [name]: files[0] }));
+      setFormData(prev => ({ ...prev, [name]: files[0] }));
     } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
+      setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
 
@@ -40,10 +47,15 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
 
     Object.keys(formData).forEach((key) => {
       if (formData[key] !== null && formData[key] !== undefined) {
-        data.append(key, formData[key]);
+        if (Array.isArray(formData[key])) {
+          formData[key].forEach(val => data.append(`${key}[]`, val));
+        } else {
+          data.append(key, formData[key]);
+        }
       }
     });
 
+    // Ajouter l’administrateur et état
     data.set("administrateur_id", user?.id);
     data.set("etat", "en approbation");
 
@@ -52,8 +64,6 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
     onAdd(data);
 
     setSuccess(true);
-
-    // Fermer la modal après un petit délai
     setTimeout(() => {
       setSuccess(false);
       onClose();
@@ -74,7 +84,6 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
           </div>
         )}
 
-        {/* Scroll interne */}
         <form
           onSubmit={handleSubmit}
           className="p-6 overflow-y-auto grid grid-cols-2 gap-4 flex-1"
@@ -87,6 +96,7 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             required
             className="col-span-2 p-2 rounded bg-gray-800 text-white"
           />
+
           <input
             type="date"
             name="dateEvenement"
@@ -95,6 +105,7 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             required
             className="p-2 rounded bg-gray-800 text-white"
           />
+
           <input
             type="time"
             name="heure"
@@ -104,28 +115,23 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             className="p-2 rounded bg-gray-800 text-white"
           />
 
-          {/* Lieu et Catégorie côte à côte */}
           <div className="col-span-2 grid grid-cols-2 gap-4">
-            <div>
-              <input
-                name="lieu"
-                placeholder="Lieu"
-                value={formData.lieu}
-                onChange={handleChange}
-                required
-                className="w-full p-2 rounded bg-gray-800 text-white"
-              />
-            </div>
-            <div>
-              <input
-                name="categorie"
-                placeholder="Catégorie"
-                value={formData.categorie}
-                onChange={handleChange}
-                required
-                className="w-full p-2 rounded bg-gray-800 text-white"
-              />
-            </div>
+            <input
+              name="lieu"
+              placeholder="Lieu"
+              value={formData.lieu}
+              onChange={handleChange}
+              required
+              className="w-full p-2 rounded bg-gray-800 text-white"
+            />
+            <input
+              name="categorie"
+              placeholder="Catégorie"
+              value={formData.categorie}
+              onChange={handleChange}
+              required
+              className="w-full p-2 rounded bg-gray-800 text-white"
+            />
           </div>
 
           <textarea
@@ -134,19 +140,18 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             value={formData.description}
             onChange={handleChange}
             required
-            className="col-span-2 p-2 rounded bg-gray-800 text-white"
+            className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2"
           />
           <textarea
             name="longDescription"
             placeholder="Description détaillée"
             value={formData.longDescription}
             onChange={handleChange}
-            className="col-span-2 p-2 rounded bg-gray-800 text-white"
+            className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2"
           />
 
-          {/* Photo */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Photo de l'événement :</label>
+          <div className="col-span-2 mt-2">
+            <label className="block mb-1 text-white font-medium">Photo :</label>
             <input
               type="file"
               accept="image/*"
@@ -156,9 +161,8 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             />
           </div>
 
-          {/* Vidéo */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Vidéo de l'événement :</label>
+          <div className="col-span-2 mt-2">
+            <label className="block mb-1 text-white font-medium">Vidéo :</label>
             <input
               type="file"
               accept="video/*"
@@ -173,7 +177,7 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             placeholder="Évaluation (ex: 4.5)"
             value={formData.evaluation}
             onChange={handleChange}
-            className="p-2 rounded bg-gray-800 text-white"
+            className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2"
           />
           <input
             type="number"
@@ -183,36 +187,37 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
             onChange={handleChange}
             min={1}
             required
-            className="p-2 rounded bg-gray-800 text-white"
+            className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2"
           />
 
-          <select
-            name="organisateur_id"
-            value={formData.organisateur_id}
-            onChange={handleChange}
-            required
-            className="col-span-2 p-2 rounded bg-gray-800 text-white"
-          >
-            <option value="">-- Sélectionner un organisateur --</option>
-            {organisateurs.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.nom}
-              </option>
-            ))}
-          </select>
+          {/* React-select multi */}
+          <label className="col-span-2 text-white mt-4">Organisateurs sur le terrain :</label>
+          <div className="col-span-2 mt-1">
+            <Select
+              options={staffOptions}
+              isMulti
+              onChange={(selected) =>
+                setFormData(prev => ({
+                  ...prev,
+                  staff: selected ? selected.map(s => s.value) : []
+                }))
+              }
+              value={staffOptions.filter(o => formData.staff.includes(o.value))}
+              className="text-black"
+            />
+          </div>
 
+          <label className="col-span-2 text-white mt-4">Tarif :</label>
           <select
             name="tarif_id"
             value={formData.tarif_id}
             onChange={handleChange}
             required
-            className="col-span-2 p-2 rounded bg-gray-800 text-white"
+            className="col-span-2 p-2 rounded bg-gray-800 text-white mt-1"
           >
             <option value="">-- Sélectionner un tarif --</option>
             {tarifs.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.montant} MGA
-              </option>
+              <option key={t.id} value={t.id}>{t.montant} MGA</option>
             ))}
           </select>
 

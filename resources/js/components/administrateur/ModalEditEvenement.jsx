@@ -1,35 +1,79 @@
-import React, { useState } from "react";
+import React, { useState, useContext, useEffect } from "react";
+import { AuthContext } from "../../context/AuthContext";
 import { CheckCircle } from "lucide-react";
+import Select from "react-select";
 
-export default function ModalEditEvenement({ event, onClose, onSave }) {
-  const [form, setForm] = useState({
-    ...event,
+export default function ModalEditEvenement({ event, onClose, onSave, organisateurs, tarifs }) {
+  const { user } = useContext(AuthContext);
+  const [formData, setFormData] = useState({
+    titre: "",
+    dateEvenement: "",
+    heure: "",
+    lieu: "",
+    categorie: "",
+    description: "",
+    longDescription: "",
     photoEvenement: null,
     videoEvenement: null,
+    evaluation: "",
+    nombre_de_place: 1,
+    tarif_id: "",
+    staff: [],
   });
   const [success, setSuccess] = useState(false);
 
+  useEffect(() => {
+    if (event) {
+      setFormData({
+        titre: event.titre || "",
+        dateEvenement: event.dateEvenement || "",
+        heure: event.heure || "",
+        lieu: event.lieu || "",
+        categorie: event.categorie || "",
+        description: event.description || "",
+        longDescription: event.longDescription || "",
+        photoEvenement: null,
+        videoEvenement: null,
+        evaluation: event.evaluation || "",
+        nombre_de_place: event.nombre_de_place || 1,
+        tarif_id: event.tarif_id || "",
+        staff: event.staff?.map(s => s.id) || [],
+      });
+    }
+  }, [event]);
+// Préparer les options pour react-select
+  const staffOptions = organisateurs.map(o => ({ value: o.id, label: `${o.nom} ${o.prenom}` }));
+// Gérer les changements de formulaire
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
     if (type === "file") {
-      setForm((prev) => ({ ...prev, [name]: files[0] }));
+      setFormData(prev => ({ ...prev, [name]: files[0] }));
     } else {
-      setForm((prev) => ({ ...prev, [name]: value }));
+      setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
-
+// CREER UN OBJER FORM DATA QUI CONTIENT TOUT LES CHAMPS ET LES ENVOYER A onSave
   const handleSubmit = (e) => {
     e.preventDefault();
 
     const data = new FormData();
-    Object.keys(form).forEach((key) => {
-      if (form[key] !== null) data.append(key, form[key]);
+
+    Object.keys(formData).forEach(key => {
+      if (formData[key] !== null && formData[key] !== undefined) {
+        if (Array.isArray(formData[key])) {
+          formData[key].forEach(val => data.append("staff[]", val));
+        } else {
+          data.append(key, formData[key]);
+        }
+      }
     });
+
+    data.append("administrateur_id", user.id); // obligatoire
+    data.append("etat", event.etat || "en approbation");
 
     onSave(data);
 
     setSuccess(true);
-
     setTimeout(() => {
       setSuccess(false);
       onClose();
@@ -39,8 +83,8 @@ export default function ModalEditEvenement({ event, onClose, onSave }) {
   if (!event) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-lg">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center overflow-auto z-50 p-4">
+      <div className="bg-gray-900 rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col relative shadow-lg">
         <h3 className="text-2xl font-bold text-white mb-6 text-center pt-2">
           Modifier {event.titre}
         </h3>
@@ -52,163 +96,57 @@ export default function ModalEditEvenement({ event, onClose, onSave }) {
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit}
-          className="p-6 overflow-y-auto grid grid-cols-2 gap-4 flex-1"
-        >
-          {/* Titre */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Titre :</label>
-            <input
-              type="text"
-              name="titre"
-              value={form.titre}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-              placeholder="Titre"
-            />
-          </div>
+        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto grid grid-cols-2 gap-4 flex-1">
+          <input name="titre" placeholder="Titre" value={formData.titre} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white" />
+          <input type="date" name="dateEvenement" value={formData.dateEvenement} onChange={handleChange} required className="p-2 rounded bg-gray-800 text-white" />
+          <input type="time" name="heure" value={formData.heure} onChange={handleChange} required className="p-2 rounded bg-gray-800 text-white" />
 
-          {/* Date */}
-          <div>
-            <label className="block mb-1 text-white font-medium">Date :</label>
-            <input
-              type="date"
-              name="dateEvenement"
-              value={form.dateEvenement}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-            />
-          </div>
-
-          {/* Heure */}
-          <div>
-            <label className="block mb-1 text-white font-medium">Heure :</label>
-            <input
-              type="time"
-              name="heure"
-              value={form.heure}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-            />
-          </div>
-
-          {/* Lieu et Catégorie côte à côte */}
           <div className="col-span-2 grid grid-cols-2 gap-4">
-            <div>
-              <label className="block mb-1 text-white font-medium">Lieu :</label>
-              <input
-                type="text"
-                name="lieu"
-                value={form.lieu}
-                onChange={handleChange}
-                className="w-full p-2 rounded bg-gray-800 text-white"
-                placeholder="Lieu"
-              />
-            </div>
-            <div>
-              <label className="block mb-1 text-white font-medium">Catégorie :</label>
-              <input
-                type="text"
-                name="categorie"
-                value={form.categorie}
-                onChange={handleChange}
-                className="w-full p-2 rounded bg-gray-800 text-white"
-                placeholder="Catégorie"
-              />
-            </div>
+            <input name="lieu" placeholder="Lieu" value={formData.lieu} onChange={handleChange} required className="w-full p-2 rounded bg-gray-800 text-white" />
+            <input name="categorie" placeholder="Catégorie" value={formData.categorie} onChange={handleChange} required className="w-full p-2 rounded bg-gray-800 text-white" />
           </div>
 
-          {/* Description courte */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Description courte :</label>
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-              placeholder="Description courte"
+          <textarea name="description" placeholder="Description courte" value={formData.description} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
+          <textarea name="longDescription" placeholder="Description détaillée" value={formData.longDescription} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
+
+          <div className="col-span-2 mt-2">
+            <label className="block mb-1 text-white font-medium">Photo :</label>
+            <input type="file" accept="images/*" name="photoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
+          </div>
+
+          <div className="col-span-2 mt-2">
+            <label className="block mb-1 text-white font-medium">Vidéo :</label>
+            <input type="file" accept="videos/*" name="videoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
+          </div>
+
+          <input name="evaluation" placeholder="Évaluation" type="number" value={formData.evaluation} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
+          <input name="nombre_de_place" placeholder="Nombre de places" type="number" min={1} value={formData.nombre_de_place} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
+
+          {/* Staff multi-select */}
+          <label className="col-span-2 text-white mt-4">Organisateurs :</label>
+          <div className="col-span-2 mt-1">
+            <Select
+              options={staffOptions}
+              isMulti
+              value={staffOptions.filter(o => formData.staff.includes(o.value))}
+              onChange={selected => setFormData(prev => ({
+                ...prev,
+                staff: selected ? selected.map(s => s.value) : []
+              }))}
+              className="text-black"
             />
           </div>
 
-          {/* Description longue */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Description détaillée :</label>
-            <textarea
-              name="longDescription"
-              value={form.longDescription}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-              placeholder="Description détaillée"
-            />
-          </div>
+          {/* Tarif */}
+          <label className="col-span-2 text-white mt-4">Tarif :</label>
+          <select name="tarif_id" value={formData.tarif_id} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white mt-1">
+            <option value="">-- Sélectionner un tarif --</option>
+            {tarifs.map(t => <option key={t.id} value={t.id}>{t.montant} MGA</option>)}
+          </select>
 
-          {/* Photo */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Photo de l'événement :</label>
-            <input
-              type="file"
-              accept="images/*"
-              name="photoEvenement"
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-            />
-          </div>
-
-          {/* Vidéo */}
-          <div className="col-span-2">
-            <label className="block mb-1 text-white font-medium">Vidéo de l'événement :</label>
-            <input
-              type="file"
-              accept="videos/*"
-              name="videoEvenement"
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-800 text-white"
-            />
-          </div>
-
-          {/* Évaluation */}
-          <div>
-            <label className="block mb-1 text-white font-medium">Évaluation :</label>
-            <input
-              type="number"
-              name="evaluation"
-              value={form.evaluation}
-              onChange={handleChange}
-              placeholder="Évaluation"
-              className="w-full p-2 rounded bg-gray-800 text-white"
-            />
-          </div>
-
-          {/* Nombre de places */}
-          <div>
-            <label className="block mb-1 text-white font-medium">Nombre de places :</label>
-            <input
-              type="number"
-              name="nombre_de_place"
-              value={form.nombre_de_place}
-              onChange={handleChange}
-              placeholder="Nombre de places"
-              className="w-full p-2 rounded bg-gray-800 text-white"
-              min={1}
-            />
-          </div>
-
-          {/* Boutons */}
           <div className="col-span-2 flex justify-end space-x-3 mt-4">
-            <button
-              type="button"
-              className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white"
-              onClick={onClose}
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white"
-            >
-              Enregistrer
-            </button>
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white">Annuler</button>
+            <button type="submit" className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white">Enregistrer</button>
           </div>
         </form>
       </div>

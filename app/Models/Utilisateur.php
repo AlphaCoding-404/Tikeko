@@ -14,10 +14,7 @@ class Utilisateur extends Model
     protected $fillable = ['nom','prenom','telephone','statut','mdp'];
 
     protected $hidden = ['mdp']; //note pour le token necéssaire
-    public function organisateur()
-    {
-        return $this->hasMany(Evenement::class, 'organisateur_id');
-    }
+   
      public function administrateur()
     {
         return $this->hasOne(Evenement::class, 'administrateur_id');
@@ -25,7 +22,14 @@ class Utilisateur extends Model
     public function billet()
     {
         return $this->hasMany(Billet::class, 'client_id');
+    } 
+    public function evenementsCommeStaff()
+    {
+        return $this->belongsToMany(Evenement::class, 'evenement_utilisateur', 'utilisateur_id', 'evenement_id')
+                    ->withPivot('role')
+                    ->withTimestamps();
     }
+
 
 
 }

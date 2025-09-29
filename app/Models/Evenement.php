@@ -23,16 +23,15 @@ class Evenement extends Model
         'evaluation',
         'etat',
         'nombre_de_place',
-        'organisateur_id',
         'administrateur_id',
         'tarif_id'
     ];
-
-     public function organisateur()
+    public function staff()
     {
-        return $this->belongsTo(Utilisateur::class,'organisateur_id');
+        return $this->belongsToMany(Utilisateur::class, 'evenement_utilisateur', 'evenement_id', 'utilisateur_id')
+                    ->withPivot('role')
+                    ->withTimestamps();
     }
-
     public function administrateur()
     {
         return $this->belongsTo(Utilisateur::class,'administrateur_id');

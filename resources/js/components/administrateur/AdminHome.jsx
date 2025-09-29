@@ -5,6 +5,7 @@ import {
 import React, { useState, useEffect, useContext } from 'react';
 import AdminEvents from './AdminEvents';
 import AdminUsers from './AdminUsers';
+import AdminPayements from './AdminPayments';
 import AdminSuperUsers from './AdminSuperUsers';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -108,7 +109,7 @@ export default function AdminDashboard() {
         }
         return <div className="text-gray-400">Accès non autorisé</div>;
       case 'payments':
-        return <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800 text-gray-400 text-center py-12">Historique des paiements à implémenter</div>;
+        return <AdminPayements />;
       case 'settings':
         return <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800 text-gray-400 text-center py-12">Configuration système à implémenter</div>;
       default: 

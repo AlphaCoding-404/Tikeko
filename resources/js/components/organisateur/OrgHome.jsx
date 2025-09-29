@@ -124,6 +124,11 @@ export default function OrganisateurDashboard() {
   const filteredTickets = selectedEvent
     ? billets.filter((ticket) => ticket.evenement_id === selectedEvent.id)
     : [];
+  // Calcul dynamique par événement
+        const eventBillets = billets.filter(t => t.evenement_id === filteredTickets.id);
+        const billetsScannes = eventBillets.filter(t => t.etat === "utilisé").length;
+
+  
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
@@ -275,76 +280,100 @@ export default function OrganisateurDashboard() {
           </div>
         )}
 
-        {/* --- Événements --- */}
+       {/* --- Événements --- */}
         {activeTab === "evenements" && (
-          <div>
+        <div>
             <h2 className="text-lg font-semibold mb-4">🎉 Mes événements</h2>
             <div className="grid gap-4 md:grid-cols-2">
-              {events.map((event) => (
-                <div
-                  key={event.id}
-                  className="bg-gray-900 p-4 rounded-lg shadow hover:scale-[1.02] transition"
-                >
-                  <h3 className="font-semibold text-lg mb-2">{event.titre}</h3>
-                  <p className="text-gray-400 mb-1">
-                    {event.dateEvenement} à {event.heure}
-                  </p>
-                  <p className="text-gray-400 mb-3">{event.lieu}</p>
+                {events.map(event => (
+                <div key={event.id} className="bg-gray-900 p-4 rounded-lg shadow hover:scale-[1.02] transition">
+                    <h3 className="font-semibold text-lg mb-2">{event.titre}</h3>
+                    <p className="text-gray-400 mb-1">
+                        {event.dateEvenement} à {event.heure}
+                    </p>
+                    <p className="text-gray-400 mb-3">{event.lieu}</p>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="bg-gray-800 p-2 rounded">
+                            <p className="text-sm text-gray-400">Total</p>
+                            <p className="font-bold">{event.nombre_de_place}</p>
+                        </div>
+                        <div className="bg-gray-800 p-2 rounded">
+                            <p className="text-sm text-gray-400">Scannés</p>
+                            <p className="font-bold text-green-400">
+                               {billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length}
+                            </p>
+                        </div>
+                        <div className="bg-gray-800 p-2 rounded">
+                            <p className="text-sm text-gray-400">Restants</p>
+                            <p className="font-bold">{event.nombre_de_place - billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length} </p>
+                        </div>
+                    </div>
                 </div>
-              ))}
+                ))}
             </div>
-          </div>
+        </div>
         )}
 
-        {/* --- Billets --- */}
-        {activeTab === "billets" && (
-          <div>
+          {activeTab === "billets" && (
+        <div>
             <h2 className="text-lg font-semibold mb-4">🎟️ Billets à scanner</h2>
+
+            {/* Select événement */}
+            <div className="mb-4">
+                <label className="block text-sm mb-2">Filtrer par événement</label>
+                <select className="w-full p-2 rounded bg-gray-800 border border-gray-700" value={selectedEvent?.id || ""
+                    } onChange={e=> {
+                    const eventId = parseInt(e.target.value);
+                    setSelectedEvent(events.find(ev => ev.id === eventId));
+                    }}
+                    >
+                    {events.map(event => (
+                    <option key={event.id} value={event.id}>
+                        {event.titre} - {event.dateEvenement}
+                    </option>
+                    ))}
+                </select>
+            </div>
+
+            {/* Table billets */}
             {selectedEvent ? (
-              filteredTickets.length > 0 ? (
-                <div className="overflow-x-auto rounded-lg shadow">
-                  <table className="w-full bg-gray-900">
+            filteredTickets.length > 0 ? (
+            <div className="overflow-x-auto rounded-lg shadow">
+                <table className="w-full bg-gray-900">
                     <thead>
-                      <tr className="border-b border-gray-700 text-gray-300">
-                        <th className="p-3 text-left">Code</th>
-                        <th className="p-3 text-left">Client</th>
-                        <th className="p-3 text-left">Type</th>
-                        <th className="p-3 text-left">Etat</th>
-                      </tr>
+                        <tr className="border-b border-gray-700 text-gray-300">
+                            <th className="p-3 text-left">Code</th>
+                            <th className="p-3 text-left">Client</th>
+                            <th className="p-3 text-left">Type</th>
+                            <th className="p-3 text-left">Etat</th>
+                        </tr>
                     </thead>
                     <tbody>
-                      {filteredTickets.map((ticket) => (
-                        <tr
-                          key={ticket.id}
-                          className="border-b border-gray-800 hover:bg-gray-800/50"
-                        >
-                          <td className="p-3">{ticket.qr_code}</td>
-                          <td className="p-3">{ticket.client?.prenom}</td>
-                          <td className="p-3">{ticket.evenement?.tarif?.type}</td>
-                          <td className="p-3">
-                            <span
-                              className={`px-2 py-1 rounded text-xs ${
-                                ticket.etat === "utilisé"
-                                  ? "bg-red-900 text-red-200"
-                                  : "bg-green-900 text-green-200"
-                              }`}
-                            >
-                              {ticket.etat}
-                            </span>
-                          </td>
+                        {filteredTickets.map(ticket => (
+                        <tr key={ticket.id} className="border-b border-gray-800 hover:bg-gray-800/50">
+                            <td className="p-3">{ticket.qr_code}</td>
+                            <td className="p-3">{ticket.client?.prenom}</td>
+                            <td className="p-3">{ticket.evenement?.tarif?.type}</td>
+                            <td className="p-3">
+                                <span className={`px-2 py-1 rounded text-xs ${ ticket.etat === "utilisé"
+                                    ? "bg-red-900 text-red-200" : "bg-green-900 text-green-200" }`}>
+                                    {ticket.etat}
+                                </span>
+                            </td>
                         </tr>
-                      ))}
+                        ))}
                     </tbody>
-                  </table>
+                </table>
                 </div>
-              ) : (
-                <p className="text-gray-400">Aucun billet pour cet événement.</p>
-              )
             ) : (
-              <p className="text-gray-400">Veuillez sélectionner un événement.</p>
+                <p className="text-gray-400">Aucun billet pour cet événement.</p>
+                )
+                ) : (
+                <p className="text-gray-400">Veuillez sélectionner un événement.</p>
+                )}
+            </div>
             )}
-          </div>
-        )}
+
       </div>
     </div>
   );

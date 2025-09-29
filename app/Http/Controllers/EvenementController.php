@@ -10,12 +10,12 @@ class EvenementController extends Controller
     public function index()
     {
         // A modifier pour afficher que les évnéments avec le champs actif
-        $evenements = Evenement::with('tarif')->where('etat', 'actif')->get();
+        $evenements = Evenement::with('tarif','staff')->where('etat', 'actif')->get();
         return response()->json($evenements);
     }
      public function show($id)
     {
-        $evenement = Evenement::with(['organisateur','administrateur', 'tarif'])->find($id);
+        $evenement = Evenement::with(['administrateur', 'tarif','staff'])->find($id);
 
         if (!$evenement) {
             return response()->json(['message' => 'Événement introuvable'], 404);
@@ -26,7 +26,9 @@ class EvenementController extends Controller
     // Récupérer les événements liés à un organisateur
     public function mesEvenements($userId)
     {
-        $evenements = Evenement::where('organisateur_id', $userId)->get();
+        $evenements = Evenement::whereHas('staff', function ($query) use ($userId) {
+            $query->where('utilisateur_id', $userId);
+        })->with(['staff', 'administrateur', 'tarif'])->get();
 
         return response()->json([
             'success' => true,

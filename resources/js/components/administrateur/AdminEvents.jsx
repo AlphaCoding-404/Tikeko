@@ -13,7 +13,6 @@ export default function AdminEvents() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [organisateurs, setOrganisateurs] = useState([]);
   const [tarifs, setTarifs] = useState([]);
-  const [refreshKey, setRefreshKey] = useState(0); // 🔹 clé pour forcer refresh
 
   // Fetch organisateurs et tarifs
   useEffect(() => {
@@ -39,38 +38,31 @@ export default function AdminEvents() {
     setIsAddModalOpen(false);
   };
 
-  // Ajout d'un événement avec refresh
   const handleAddEvenement = async (formData) => {
     try {
       await addEvenement(formData);
       setIsAddModalOpen(false);
-      setRefreshKey(prev => prev + 1); // 🔹 force refresh
     } catch (error) {
       console.error("Erreur lors de l'ajout de l'événement", error);
     }
   };
 
-  // Modification d'un événement avec refresh
   const handleUpdateEvenement = async (id, updatedData) => {
     try {
       await updateEvenement(id, updatedData);
-      setRefreshKey(prev => prev + 1); // 🔹 force refresh
     } catch (error) {
       console.error("Erreur lors de la mise à jour de l'événement", error);
     }
   };
 
-  // Suppression d'un événement avec refresh
   const handleDeleteEvenement = async (id) => {
     try {
       await deleteEvenement(id);
-      setRefreshKey(prev => prev + 1); // 🔹 force refresh
     } catch (error) {
       console.error("Erreur lors de la suppression de l'événement", error);
     }
   };
 
-  // Couleur selon statut
   const getStatusColor = (status) => {
     switch (status) {
       case "active": return "text-green-400 bg-green-900/20";
@@ -83,7 +75,7 @@ export default function AdminEvents() {
   if (loading) return <p className="text-gray-400">Chargement...</p>;
 
   return (
-    <div className="space-y-6" key={refreshKey}>
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-white">Gestion des Événements</h2>
@@ -104,6 +96,7 @@ export default function AdminEvents() {
               <th className="pb-3 text-gray-400">Événement</th>
               <th className="pb-3 text-gray-400">Date</th>
               <th className="pb-3 text-gray-400">Lieu</th>
+              <th className="pb-3 text-gray-400">Staff</th>
               <th className="pb-3 text-gray-400">Statut</th>
               <th className="pb-3 text-gray-400">Places</th>
               <th className="pb-3 text-gray-400">Actions</th>
@@ -115,6 +108,9 @@ export default function AdminEvents() {
                 <td className="py-4 text-white">{event.titre}</td>
                 <td className="py-4 text-gray-300">{event.dateEvenement}</td>
                 <td className="py-4 text-gray-300">{event.lieu}</td>
+                <td className="py-4 text-gray-300">
+                  {event.staff.map(s => `${s.nom} ${s.prenom}`).join(", ")}
+                </td>
                 <td className="py-4">
                   <span className={`px-2 py-1 rounded-full text-xs ${getStatusColor(event.etat)}`}>
                     {event.etat}
@@ -142,15 +138,15 @@ export default function AdminEvents() {
       {modalType === "voir" && selectedEvent && (
         <ModalVoirEvenement event={selectedEvent} onClose={closeModal} />
       )}
-
       {modalType === "edit" && selectedEvent && (
         <ModalEditEvenement
           event={selectedEvent}
           onClose={closeModal}
           onSave={(updated) => handleUpdateEvenement(selectedEvent.id, updated)}
+          organisateurs={organisateurs}
+          tarifs={tarifs}
         />
       )}
-
       {modalType === "delete" && selectedEvent && (
         <ModalDeleteEvenement
           event={selectedEvent}
@@ -158,7 +154,6 @@ export default function AdminEvents() {
           onDelete={handleDeleteEvenement}
         />
       )}
-
       {isAddModalOpen && (
         <ModalAddEvenement
           onClose={closeModal}

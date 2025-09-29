@@ -3,20 +3,20 @@ import api from "../AdminAxios";
 import { AuthContext } from "../context/AuthContext";
 
 export function useEvenements() {
-  const { user } = useContext(AuthContext); // utilisateur connecté
+  const { user } = useContext(AuthContext);
   const [evenements, setEvenements] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // 🔹 Récupérer tous les événements d’un admin avec staff
   const fetchEvenements = async () => {
     if (!user) return;
 
     try {
       setLoading(true);
       const { data } = await api.get("/api/AdminEvenements", {
-        params: { admin_id: user.id } // 🔹 envoie l'ID de l'admin
+        params: { admin_id: user.id },
       });
-
-      setEvenements(data); // data contient déjà uniquement les événements de cet admin
+      setEvenements(data);
     } catch (error) {
       console.error("Erreur de chargement des événements", error);
       setEvenements([]);
@@ -29,6 +29,7 @@ export function useEvenements() {
     fetchEvenements();
   }, [user]);
 
+  // 🔹 Ajouter un événement avec staff
   const addEvenement = async (formData) => {
     try {
       const { data } = await api.post("/api/AdminEvenements", formData, {
@@ -40,29 +41,24 @@ export function useEvenements() {
     }
   };
 
-  useEffect(() => {
-    fetchEvenements();
-  }, [user]);
+  // 🔹 Mettre à jour un événement
+  const updateEvenement = async (id, formData) => {
+    try {
+      // Pour PUT avec FormData, Laravel nécessite _method=PUT
+      formData.append("_method", "PUT");
 
+      const { data } = await api.post(`/api/AdminEvenements/${id}`, formData, {
+        headers: { Accept: "application/json" },
+      });
 
-
- const updateEvenement = async (id, formData) => {
-  try {
-    const { data } = await api.post(`/api/AdminEvenements/${id}?_method=PUT`, formData, {
-      headers: { "Accept": "application/json" },
-    });
-
-    // Mettre à jour localement
-    if (data.administrateur_id === user.id) {
       setEvenements(prev => prev.map(e => (e.id === id ? data : e)));
-    } else {
-      setEvenements(prev => prev.filter(e => e.id !== id));
+    } catch (err) {
+      console.error("Erreur lors de la mise à jour de l’événement", err.response?.data || err);
     }
-  } catch (error) {
-    console.error("Erreur lors de la mise à jour de l’événement", error.response?.data || error);
-  }
-};
+  };
 
+
+  // 🔹 Supprimer un événement
   const deleteEvenement = async (id) => {
     try {
       await api.delete(`/api/AdminEvenements/${id}`);

@@ -11,6 +11,29 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class PaymentController extends Controller
 {
+     public function index()
+    {
+        $payments = Payment::with([
+            'billet' => function($q) {
+                $q->with(['evenement', 'client']);
+            }
+        ])->get();
+
+        // Formatage pour frontend
+        $paymentsData = $payments->map(function ($payment) {
+            return [
+                'id' => $payment->id,
+                'type' => $payment->type,
+                'montant' => $payment->billet->evenement->tarif->montant ?? $payment->montant,
+                'reference' => $payment->billet->id,
+                'billet_qr' => $payment->billet->qr_code,
+                'evenement' => $payment->billet->evenement->titre ?? "Événement supprimé",
+                'client' => $payment->billet->client->prenom ?? "Client supprimé",
+            ];
+        });
+
+        return response()->json($paymentsData);
+    }
     // PaymentController.php
     public function store(Request $request)
     {

@@ -29,6 +29,7 @@ Route::get('/evenements', [EvenementController::class, 'index']);
 Route::get('/evenements/{id}', [EvenementController::class, 'show']);
 Route::get('/organisateur/{userId}/evenements', [EvenementController::class, 'mesEvenements']);
 Route::get('/evenement/{id}/billets', [BilletController::class, 'getBilletsByEvent']);
+
 Route::prefix('billets')->group(function () {
     // Récupérer un billet par qr_code
     Route::get('/qr/{qr_code}', [BilletController::class, 'getByQrCode']);
@@ -44,9 +45,13 @@ Route::middleware('auth:api')->post('/payments', [PaymentController::class, 'sto
 // Route API pour les événements filtrés par administrateur
 Route::get('/AdminEvenements', [AdminEvenementController::class, 'index']);
 
-// Pour le reste des actions CRUD (store, show, update, destroy)
+// Pour le reste des actions CRUD Admin Evenement(store, show, update, destroy)
 Route::apiResource('AdminEvenements', AdminEvenementController::class)->except(['index']);
+
+Route::apiResource('users', UtilisateurController::class)->except(['index']);
 
 Route::get('/organisateurs', [UtilisateurController::class, 'LesOrganisateurs']);
 Route::get('/administrateurs', [UtilisateurController::class, 'LesAdministrateurs']);
 Route::get('/tarifs', [TarifController::class, 'index']);
+
+Route::get('/payments', [PaymentController::class, 'index']);
