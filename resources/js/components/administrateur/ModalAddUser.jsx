@@ -1,93 +1,111 @@
 import React, { useState } from "react";
 
 export default function ModalAddUser({ onClose, onAdd }) {
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
     telephone: "",
     mdp: "",
-    confirmMdp: "",
-    statut: "organisateur", // forcé
+    mdp_confirmation: "",
   });
 
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = () => {
-    if (form.mdp !== form.confirmMdp) {
-      alert("Les mots de passe ne correspondent pas !");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (formData.mdp !== formData.mdp_confirmation) {
+      setError("Les mots de passe ne correspondent pas.");
       return;
     }
 
-    const newUser = {
-      ...form,
-      id: Date.now(), // id temporaire
-    };
-
-    delete newUser.confirmMdp; // pas besoin d'envoyer la confirmation au backend
-
-    onAdd(newUser);
-    onClose();
+    try {
+      setLoading(true);
+      await onAdd(formData); // appelle le handler du composant parent
+    } catch (err) {
+      setError(err?.message || "Erreur lors de l'ajout de l'utilisateur");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/70 z-50">
-      <div className="bg-gray-900 p-6 rounded-xl w-96">
-        <h2 className="text-xl font-bold text-white mb-4">Ajouter un Organisateur</h2>
+    <div className="fixed inset-0 flex items-center justify-center bg-black/70 z-50 p-4">
+      <div className="bg-gray-900 rounded-xl shadow-lg w-full max-w-md p-6 overflow-auto">
+        <h2 className="text-2xl font-bold text-white mb-6 text-center">Ajouter un Organisateur</h2>
 
-        <input
-          className="w-full mb-2 p-2 bg-gray-800 rounded"
-          name="nom"
-          value={form.nom}
-          onChange={handleChange}
-          placeholder="Nom"
-        />
-        <input
-          className="w-full mb-2 p-2 bg-gray-800 rounded"
-          name="prenom"
-          value={form.prenom}
-          onChange={handleChange}
-          placeholder="Prénom"
-        />
-        <input
-          className="w-full mb-2 p-2 bg-gray-800 rounded"
-          name="telephone"
-          value={form.telephone}
-          onChange={handleChange}
-          placeholder="Téléphone"
-        />
-        <input
-          type="password"
-          className="w-full mb-2 p-2 bg-gray-800 rounded"
-          name="mdp"
-          value={form.mdp}
-          onChange={handleChange}
-          placeholder="Mot de passe"
-        />
-        <input
-          type="password"
-          className="w-full mb-4 p-2 bg-gray-800 rounded"
-          name="confirmMdp"
-          value={form.confirmMdp}
-          onChange={handleChange}
-          placeholder="Confirmer le mot de passe"
-        />
+        {error && <div className="text-red-400 mb-4 text-center">{error}</div>}
 
-        <div className="flex justify-end space-x-2">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-600 text-white rounded"
-          >
-            Annuler
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="px-4 py-2 bg-green-600 text-white rounded"
-          >
-            Ajouter
-          </button>
-        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="text"
+            name="nom"
+            placeholder="Nom"
+            value={formData.nom}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
+            required
+          />
+          <input
+            type="text"
+            name="prenom"
+            placeholder="Prénom"
+            value={formData.prenom}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
+            required
+          />
+          <input
+            type="text"
+            name="telephone"
+            placeholder="Téléphone"
+            value={formData.telephone}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
+            required
+          />
+          <input
+            type="password"
+            name="mdp"
+            placeholder="Mot de passe"
+            value={formData.mdp}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
+            required
+          />
+          <input
+            type="password"
+            name="mdp_confirmation"
+            placeholder="Confirmer le mot de passe"
+            value={formData.mdp_confirmation}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
+            required
+          />
+
+          <div className="flex justify-between mt-6">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-medium transition-colors"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-5 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white font-medium transition-colors"
+            >
+              {loading ? "Ajout..." : "Ajouter"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

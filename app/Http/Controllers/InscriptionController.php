@@ -10,12 +10,12 @@ use Illuminate\Support\Str; // pour générer le token
 class InscriptionController extends Controller
 {
     public function store(Request $request)
-    {
+   {
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
             'telephone' => 'required|string|min:10|unique:utilisateurs,telephone',
-            'mdp' => 'required|string|min:6|confirmed',
+            'mdp' => 'required|string|min:6|confirmed', // attend mdp + mdp_confirmation
         ]);
 
         $user = Utilisateur::create([
@@ -23,21 +23,20 @@ class InscriptionController extends Controller
             'prenom' => $validated['prenom'],
             'telephone' => $validated['telephone'],
             'mdp' => Hash::make($validated['mdp']),
+            'statut' => 'organisateur', // forcé
         ]);
 
         // Générer un token aléatoire
         $token = Str::random(60);
-
-        // Stocker le token dans le champ remember_token
         $user->remember_token = $token;
         $user->save();
 
         return response()->json([
-            'message' => 'Inscription réussie',
+            'message' => 'Organisateur créé avec succès',
             'user' => $user,
             'token' => $token
         ], 201);
-    }
+}
 
      // Login
       public function login(Request $request)

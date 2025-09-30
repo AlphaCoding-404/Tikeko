@@ -1,66 +1,94 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect,useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
-export function useUsers() {
-  const [users, setUsers] = useState([]);
+export function useOrganisateurs() {
+  const [organisateurs, setOrganisateurs] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const { user } = useContext(AuthContext);
 
-  // Fetch all users
-  const fetchUsers = async () => {
+  // Fetch all organisateurs
+  const fetchOrganisateurs = async () => {
     setLoading(true);
+    setError("");
     try {
-      const res = await fetch("/api/users");
+      const res = await fetch(`/api/organisateurs?administrateur_id=${user.id}`);
+      if (!res.ok) throw new Error(`Erreur serveur (${res.status})`);
       const data = await res.json();
-      setUsers(data);
-    } catch (error) {
-      console.error("Erreur fetch users :", error);
+      setOrganisateurs(data);
+    } catch (err) {
+      console.error("Erreur fetch organisateurs :", err);
+      setError("Impossible de charger les organisateurs");
     } finally {
       setLoading(false);
     }
   };
 
-  // Create
-  const createUser = async (user) => {
+  // Add organisateur
+   const createOrganisateur = async (formData) => {
     try {
       const res = await fetch("/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(user),
+        body: JSON.stringify(formData),
       });
+
+      if (!res.ok) throw new Error(`Erreur serveur (${res.status})`);
       const newUser = await res.json();
-      setUsers([...users, newUser]);
-    } catch (error) {
-      console.error("Erreur création user :", error);
+
+      setOrganisateurs((prev) => [...prev, newUser]);
+      return newUser;
+    } catch (err) {
+      console.error("Erreur lors de l’ajout :", err);
+      throw err;
     }
   };
 
-  // Update
-  const updateUser = async (id, updatedUser) => {
+  // Update organisateur
+  const updateOrganisateur = async (id, updatedUser) => {
     try {
       const res = await fetch(`/api/users/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedUser),
       });
+
+      if (!res.ok) throw new Error("Erreur mise à jour organisateur");
+
       const newUser = await res.json();
-      setUsers(users.map((u) => (u.id === id ? newUser : u)));
-    } catch (error) {
-      console.error("Erreur update user :", error);
+      setOrganisateurs((prev) =>
+        prev.map((u) => (u.id === id ? newUser : u))
+      );
+      return newUser;
+    } catch (err) {
+      console.error("Erreur update organisateur :", err);
+      throw err;
     }
   };
 
-  // Delete
-  const deleteUser = async (id) => {
+  // Delete organisateur
+  const deleteOrganisateur = async (id) => {
     try {
-      await fetch(`/api/users/${id}`, { method: "DELETE" });
-      setUsers(users.filter((u) => u.id !== id));
-    } catch (error) {
-      console.error("Erreur suppression user :", error);
+      const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Erreur suppression organisateur");
+      setOrganisateurs((prev) => prev.filter((u) => u.id !== id));
+    } catch (err) {
+      console.error("Erreur delete organisateur :", err);
+      throw err;
     }
   };
 
   useEffect(() => {
-    fetchUsers();
+    fetchOrganisateurs();
   }, []);
 
-  return { users, loading, fetchUsers, createUser, updateUser, deleteUser };
+  return {
+    organisateurs,
+    loading,
+    error,
+    fetchOrganisateurs,
+    createOrganisateur,
+    updateOrganisateur,
+    deleteOrganisateur,
+  };
 }

@@ -37,13 +37,13 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
         evaluation: event.evaluation || "",
         nombre_de_place: event.nombre_de_place || 1,
         tarif_id: event.tarif_id || "",
-        staff: event.staff?.map(s => s.id) || [],
+        staff: event.staff?.map(s => s.id) || [], // sélection actuelle
       });
     }
   }, [event]);
-// Préparer les options pour react-select
+
   const staffOptions = organisateurs.map(o => ({ value: o.id, label: `${o.nom} ${o.prenom}` }));
-// Gérer les changements de formulaire
+
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
     if (type === "file") {
@@ -52,7 +52,7 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
-// CREER UN OBJER FORM DATA QUI CONTIENT TOUT LES CHAMPS ET LES ENVOYER A onSave
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -68,7 +68,7 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
       }
     });
 
-    data.append("administrateur_id", user.id); // obligatoire
+    data.append("administrateur_id", user.id);
     data.append("etat", event.etat || "en approbation");
 
     onSave(data);
@@ -85,9 +85,7 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center overflow-auto z-50 p-4">
       <div className="bg-gray-900 rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col relative shadow-lg">
-        <h3 className="text-2xl font-bold text-white mb-6 text-center pt-2">
-          Modifier {event.titre}
-        </h3>
+        <h3 className="text-2xl font-bold text-white mb-6 text-center pt-2">Modifier {event.titre}</h3>
 
         {success && (
           <div className="absolute top-4 right-4 flex items-center bg-green-600 text-white px-3 py-2 rounded-lg shadow">
@@ -97,53 +95,43 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
         )}
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto grid grid-cols-2 gap-4 flex-1">
+          {/* Champs texte/date/heure */}
           <input name="titre" placeholder="Titre" value={formData.titre} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white" />
           <input type="date" name="dateEvenement" value={formData.dateEvenement} onChange={handleChange} required className="p-2 rounded bg-gray-800 text-white" />
           <input type="time" name="heure" value={formData.heure} onChange={handleChange} required className="p-2 rounded bg-gray-800 text-white" />
+          <input name="lieu" placeholder="Lieu" value={formData.lieu} onChange={handleChange} required className="col-span-1 p-2 rounded bg-gray-800 text-white" />
+          <input name="categorie" placeholder="Catégorie" value={formData.categorie} onChange={handleChange} required className="col-span-1 p-2 rounded bg-gray-800 text-white" />
+          <textarea name="description" placeholder="Description courte" value={formData.description} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white" />
+          <textarea name="longDescription" placeholder="Description détaillée" value={formData.longDescription} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white" />
 
-          <div className="col-span-2 grid grid-cols-2 gap-4">
-            <input name="lieu" placeholder="Lieu" value={formData.lieu} onChange={handleChange} required className="w-full p-2 rounded bg-gray-800 text-white" />
-            <input name="categorie" placeholder="Catégorie" value={formData.categorie} onChange={handleChange} required className="w-full p-2 rounded bg-gray-800 text-white" />
+          {/* Fichiers */}
+          <div className="col-span-2">
+            <label className="block mb-1 text-white">Photo :</label>
+            <input type="file" name="photoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
           </div>
-
-          <textarea name="description" placeholder="Description courte" value={formData.description} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
-          <textarea name="longDescription" placeholder="Description détaillée" value={formData.longDescription} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
-
-          <div className="col-span-2 mt-2">
-            <label className="block mb-1 text-white font-medium">Photo :</label>
-            <input type="file" accept="images/*" name="photoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
+          <div className="col-span-2">
+            <label className="block mb-1 text-white">Vidéo :</label>
+            <input type="file" name="videoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
           </div>
-
-          <div className="col-span-2 mt-2">
-            <label className="block mb-1 text-white font-medium">Vidéo :</label>
-            <input type="file" accept="videos/*" name="videoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
-          </div>
-
-          <input name="evaluation" placeholder="Évaluation" type="number" value={formData.evaluation} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
-          <input name="nombre_de_place" placeholder="Nombre de places" type="number" min={1} value={formData.nombre_de_place} onChange={handleChange} className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2" />
 
           {/* Staff multi-select */}
           <label className="col-span-2 text-white mt-4">Organisateurs :</label>
-          <div className="col-span-2 mt-1">
-            <Select
-              options={staffOptions}
-              isMulti
-              value={staffOptions.filter(o => formData.staff.includes(o.value))}
-              onChange={selected => setFormData(prev => ({
-                ...prev,
-                staff: selected ? selected.map(s => s.value) : []
-              }))}
-              className="text-black"
-            />
-          </div>
+          <Select
+            options={staffOptions}
+            isMulti
+            value={staffOptions.filter(o => formData.staff.includes(o.value))}
+            onChange={selected => setFormData(prev => ({ ...prev, staff: selected ? selected.map(s => s.value) : [] }))}
+            className="col-span-2 text-black"
+          />
 
           {/* Tarif */}
           <label className="col-span-2 text-white mt-4">Tarif :</label>
-          <select name="tarif_id" value={formData.tarif_id} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white mt-1">
+          <select name="tarif_id" value={formData.tarif_id} onChange={handleChange} required className="col-span-2 p-2 rounded bg-gray-800 text-white">
             <option value="">-- Sélectionner un tarif --</option>
             {tarifs.map(t => <option key={t.id} value={t.id}>{t.montant} MGA</option>)}
           </select>
 
+          {/* Boutons */}
           <div className="col-span-2 flex justify-end space-x-3 mt-4">
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white">Annuler</button>
             <button type="submit" className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white">Enregistrer</button>

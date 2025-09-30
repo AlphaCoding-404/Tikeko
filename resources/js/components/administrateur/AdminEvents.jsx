@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect} from "react";
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useEvenements } from "../../hooks/useAdminEvent";
 import ModalVoirEvenement from "./ModalVoirEvenement";
 import ModalEditEvenement from "./ModalEditEvenement";
 import ModalDeleteEvenement from "./ModalDeleteEvenement";
 import ModalAddEvenement from "./ModalAddEvenement";
+import { AuthContext } from "../../context/AuthContext";
+import { useContext } from "react";
 
 export default function AdminEvents() {
   const { evenements, loading, addEvenement, updateEvenement, deleteEvenement } = useEvenements();
@@ -13,10 +15,10 @@ export default function AdminEvents() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [organisateurs, setOrganisateurs] = useState([]);
   const [tarifs, setTarifs] = useState([]);
+  const { user } = useContext(AuthContext);
 
-  // Fetch organisateurs et tarifs
   useEffect(() => {
-    fetch("/api/organisateurs")
+    fetch("/api/organisateurs-tous") // <-- nouvel endpoint qui renvoie tous les organisateurs
       .then(res => res.json())
       .then(data => setOrganisateurs(data))
       .catch(err => console.error(err));
