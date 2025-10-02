@@ -105,4 +105,15 @@ class BilletController extends Controller
             'data' => $billet
         ]);
     }
+    public function billetsUtilisesParAdmin($adminId)
+    {
+        $billets = Billet::where('etat', 'utilisé')
+            ->whereHas('evenement', function($query) use ($adminId) {
+                $query->where('administrateur_id', $adminId);
+            })
+            ->with(['evenement','evenement.tarif' ,'client']) // si tu veux les infos liées
+            ->get();
+
+        return response()->json($billets);
+    }
 }

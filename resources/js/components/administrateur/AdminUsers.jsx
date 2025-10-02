@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Search, Plus, Edit, Trash2, Eye, Loader2, Check } from "lucide-react";
-import ModalAddUser from "./ModalAddUser";
-import ModalVoirUser from "./ModalVoirUser";
-import ModalEditUser from "./ModalEditUser";
-import ModalDeleteUser from "./ModalDeleteUser";
+import ModalAddUser from "./CrudOrganisateur/ModalAddUser";
+import ModalVoirUser from "./CrudOrganisateur/ModalVoirUser";
+import ModalEditUser from "./CrudOrganisateur/ModalEditUser";
+import ModalDeleteUser from "./CrudOrganisateur/ModalDeleteUser";
 import { AuthContext } from "../../context/AuthContext";
 import { useOrganisateurs } from "../../hooks/useAdminOrg";
 

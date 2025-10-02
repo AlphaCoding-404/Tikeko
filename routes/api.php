@@ -56,3 +56,6 @@ Route::get('/administrateurs', [UtilisateurController::class, 'LesAdministrateur
 Route::get('/tarifs', [TarifController::class, 'index']);
 
 Route::get('/payments', [PaymentController::class, 'index']);
+
+// Récupérer tous les billets utilisés pour un admin donné
+Route::get('/billets/utilises/{adminId}', [BilletController::class, 'billetsUtilisesParAdmin']);

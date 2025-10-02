@@ -15,7 +15,7 @@ export default function EventDetails() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
-  const baseUrl = "http://10.0.0.49:8000/storage/";
+  const baseUrl = "http://192.168.137.1:8000/storage/";
 
   // Détection du défilement pour le header
   useEffect(() => {

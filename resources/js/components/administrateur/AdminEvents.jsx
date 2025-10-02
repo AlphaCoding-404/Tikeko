@@ -1,10 +1,10 @@
 import React, { useState, useEffect} from "react";
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useEvenements } from "../../hooks/useAdminEvent";
-import ModalVoirEvenement from "./ModalVoirEvenement";
-import ModalEditEvenement from "./ModalEditEvenement";
-import ModalDeleteEvenement from "./ModalDeleteEvenement";
-import ModalAddEvenement from "./ModalAddEvenement";
+import ModalVoirEvenement from "./CrudEvenement/ModalVoirEvenement";
+import ModalEditEvenement from "./CrudEvenement/ModalEditEvenement";
+import ModalDeleteEvenement from "./CrudEvenement/ModalDeleteEvenement";
+import ModalAddEvenement from "./CrudEvenement/ModalAddEvenement";
 import { AuthContext } from "../../context/AuthContext";
 import { useContext } from "react";
 

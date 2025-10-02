@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://10.0.0.49:8000/api"; // adapte si besoin
+const API_URL = "http://192.168.137.1:8000/api"; // adapte si besoin
 
 export const getOrganisateurEvents = async (userId) => {
   try {
