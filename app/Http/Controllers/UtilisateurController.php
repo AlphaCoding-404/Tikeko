@@ -122,4 +122,16 @@ class UtilisateurController extends Controller
         $user->delete();
         return response()->json(null, 204);
     }
+
+    public function nombreTotal()
+    {
+        // Compte tous les utilisateurs
+        $totalUsers = Utilisateur::count();
+
+        // Retourne la réponse JSON
+        return response()->json([
+            'count' => $totalUsers
+        ]);
+    }
+
 }

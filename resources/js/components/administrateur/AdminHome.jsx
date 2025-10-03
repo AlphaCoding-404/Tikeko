@@ -1,3 +1,4 @@
+// pages/admin/AdminDashboard.jsx
 import {
   BarChart3, Users, Ticket, Calendar, DollarSign, TrendingUp,
   Bell, Settings, LogOut, CreditCard
@@ -11,20 +12,27 @@ import AdminPayements from './AdminPayments';
 import AdminSuperUsers from './AdminSuperUsers';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-// MES HOOKS
+
+// HOOKS
 import useEvenement from '../../hooks/useEvenement';
 import { useBilletsUtilises } from '../../hooks/useBilletHomeAdmin';
+import { useTotalUsers } from "../../hooks/useTotalUsers";
 
 export default function AdminDashboard() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const { count: totalUsers, loading: loadingUsers } = useTotalUsers();
 
   // Hooks personnalisés
   const { evenements, loading: loadingEvents } = useEvenement();
   const { billets, totalMontants, loading: loadingBillets } = useBilletsUtilises(user?.id);
-
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [stats, setStats] = useState({ totalEvents: 0, totalTickets: 0, totalRevenue: 0, totalUsers: 0 });
+  const [stats, setStats] = useState({
+    totalEvents: 0,
+    totalTickets: 0,
+    totalRevenue: 0,
+    totalUsers: 0
+  });
   const [recentActivities, setRecentActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,46 +61,44 @@ export default function AdminDashboard() {
                dateBillet.getDate() === day.getDate();
       }).length;
 
-      result.push({ date: day.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), ventes: count });
+      result.push({
+        date: day.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+        ventes: count
+      });
     }
 
     return result;
   }, [billets]);
 
-  // Activités récentes dynamiques
+  // Activités récentes
   useEffect(() => {
     if (!evenements || !billets) return;
 
     const recent = [];
 
     // Billets vendus
-    billets
-      .slice(-10)
-      .forEach(b => {
-        recent.push({
-          id: `billet-${b.id}`,
-          type: 'purchase',
-          user: b.client?.nom || 'Inconnu',
-          event: b.evenement?.titre || 'Événement inconnu',
-          amount: b.evenement?.tarif?.montant || 0,
-          date: b.created_at
-        });
+    billets.slice(-10).forEach(b => {
+      recent.push({
+        id: `billet-${b.id}`,
+        type: 'purchase',
+        user: b.client?.nom || 'Inconnu',
+        event: b.evenement?.titre || 'Événement inconnu',
+        amount: b.evenement?.tarif?.montant || 0,
+        date: b.created_at
       });
+    });
 
     // Événements créés
-    evenements
-      .slice(-10)
-      .forEach(e => {
-        recent.push({
-          id: `event-${e.id}`,
-          type: 'event_creation',
-          user: user?.nom || 'Admin',
-          event: e.titre,
-          date: e.created_at
-        });
+    evenements.slice(-10).forEach(e => {
+      recent.push({
+        id: `event-${e.id}`,
+        type: 'event_creation',
+        user: user?.nom || 'Admin',
+        event: e.titre,
+        date: e.created_at
       });
+    });
 
-    // Tri par date décroissante et garder les 10 derniers
     recent.sort((a, b) => new Date(b.date) - new Date(a.date));
     setRecentActivities(recent.slice(0, 10));
   }, [evenements, billets, user]);
@@ -103,10 +109,11 @@ export default function AdminDashboard() {
       totalEvents: evenements.filter(evt => evt.administrateur_id === user?.id).length,
       totalTickets: billets.length,
       totalRevenue: totalMontants,
-      totalUsers: 367 // tu peux le rendre dynamique plus tard
+      totalUsers: totalUsers // <-- utilise totalOrganisateurs ici
     });
-    setLoading(false);
-  }, [evenements, billets, totalMontants, user]);
+
+    setLoading(loadingEvents || loadingBillets );
+  }, [evenements, billets, totalMontants, loadingEvents, loadingBillets, user]);
 
   const formatCurrency = (amount) =>
     new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'MGA' }).format(amount);
@@ -191,7 +198,6 @@ export default function AdminDashboard() {
     </div>
   );
 
-  // Contenu selon l'onglet actif
   const renderContent = () => {
     switch (activeTab) {
       case 'events': return <AdminEvents />;
@@ -276,14 +282,6 @@ export default function AdminDashboard() {
               <div className="flex justify-between">
                 <span className="text-gray-400">Ventes aujourd'hui</span>
                 <span className="font-semibold text-white">{ventesAujourdHui}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Nouveaux users</span>
-                <span className="font-semibold text-white">15</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">ID Utilisateur</span>
-                <span className="font-semibold text-white">{user?.id}</span>
               </div>
             </div>
           </div>

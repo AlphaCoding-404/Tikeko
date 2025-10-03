@@ -35,4 +35,5 @@ class EvenementController extends Controller
             'data' => $evenements
         ], 200);
     }
+  
 }

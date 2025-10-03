@@ -48,6 +48,7 @@ Route::apiResource('AdminEvenements', AdminEvenementController::class)->except([
 
 // Pour le reste des actions CRUD Admin Organisateur(store, show, update, destroy)
 Route::get('/organisateurs-tous', [UtilisateurController::class, 'tousLesOrganisateurs']);
+Route::get('/utilisateurs-nombre', [UtilisateurController::class, 'nombreTotal']);
 Route::get('/organisateurs', [UtilisateurController::class, 'LesOrganisateurs']);
 Route::apiResource('users', UtilisateurController::class)->except(['index']);
 
@@ -59,3 +60,4 @@ Route::get('/payments', [PaymentController::class, 'index']);
 
 // Récupérer tous les billets utilisés pour un admin donné
 Route::get('/billets/utilises/{adminId}', [BilletController::class, 'billetsUtilisesParAdmin']);
+Route::get('/evenements/admin/{id}', [EvenementController::class, 'evenementsParAdmin']);

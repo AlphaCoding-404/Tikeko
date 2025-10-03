@@ -30,15 +30,14 @@ class Utilisateur extends Model
                     ->withTimestamps();
     }
     public function evenements()
-{
-    return $this->belongsToMany(
-        Evenement::class,
-        'evenement_utilisateur',
-        'utilisateur_id',
-        'evenement_id'
-    );
-}
-
-
+    {
+        return $this->belongsToMany(
+            Evenement::class,
+            'evenement_utilisateur', // table pivot
+            'utilisateur_id',
+            'evenement_id'
+        )->withPivot('role')
+        ->withTimestamps();
+    }
 
 }

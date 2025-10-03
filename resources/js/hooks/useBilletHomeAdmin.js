@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getBilletsUtilisesByAdmin } from "../billetAdminService";
 
-export const useBilletsUtilises = (adminId) => {
+export const useBilletsUtilises = (adminId, refreshInterval = 10000) => {
   const [billets, setBillets] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalMontants, setTotalMontants] = useState(0);
@@ -34,8 +34,10 @@ export const useBilletsUtilises = (adminId) => {
       }
     };
 
+    // 🔹 première récupération immédiate
     fetchBillets();
-  }, [adminId]);
+
+  }, [adminId, refreshInterval]);
 
   return { billets, totalMontants, loading };
 };

@@ -18,7 +18,7 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         hmr: {
-            host: '192.168.137.1', // VOTRE IP LOCALE
+            host: '10.0.0.49', // VOTRE IP LOCALE
             protocol: 'ws'
         },
     },

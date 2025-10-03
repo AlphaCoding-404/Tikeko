@@ -48,5 +48,15 @@ class Evenement extends Model
     {
         return $this->hasMany(Payment::class, 'evenement_id');
     }
+    public function organisateurs()
+    {
+        return $this->belongsToMany(
+            Utilisateur::class,
+            'evenement_utilisateur', // la table pivot
+            'evenement_id',
+            'utilisateur_id'
+        )->withPivot('role')
+        ->withTimestamps();
+   }
 }
 
