@@ -11,23 +11,34 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class PaymentController extends Controller
 {
-     public function index()
+    public function index(Request $request)
     {
+        $adminId = $request->query('administrateur_id'); // ID de l'utilisateur connecté
+
+        // On récupère tous les paiements, filtrés par admin si fourni
         $payments = Payment::with([
             'billet' => function($q) {
                 $q->with(['evenement', 'client']);
             }
-        ])->get();
+        ])
+        ->when($adminId, function ($q) use ($adminId) {
+            $q->whereHas('billet.evenement', function ($q2) use ($adminId) {
+                $q2->where('administrateur_id', $adminId);
+            });
+        })
+        ->get();
 
-        // Formatage pour frontend
+        // Formatage pour le frontend
         $paymentsData = $payments->map(function ($payment) {
             return [
                 'id' => $payment->id,
                 'type' => $payment->type,
                 'montant' => $payment->billet->evenement->tarif->montant ?? $payment->montant,
+                'date_de_payment' => $payment->date_de_payment,
                 'reference' => $payment->billet->id,
                 'billet_qr' => $payment->billet->qr_code,
                 'evenement' => $payment->billet->evenement->titre ?? "Événement supprimé",
+                'evenement_id' => $payment->billet->evenement->id ?? null,
                 'client' => $payment->billet->client->prenom ?? "Client supprimé",
             ];
         });
