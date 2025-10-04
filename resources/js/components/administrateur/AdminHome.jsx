@@ -10,6 +10,7 @@ import AdminEvents from './AdminEvents';
 import AdminUsers from './AdminUsers';
 import AdminPayements from './AdminPayments';
 import AdminSuperUsers from './AdminSuperUsers';
+import AdminTariffs from './AdminTariffs';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -206,10 +207,7 @@ export default function AdminDashboard() {
         if (user?.statut === 'super_utilisateur') return <AdminSuperUsers />;
         return <div className="text-gray-400">Accès non autorisé</div>;
       case 'payments': return <AdminPayements />;
-      case 'settings':
-        return <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800 text-gray-400 text-center py-12">
-          Configuration système à implémenter
-        </div>;
+      case 'tariffs': return <AdminTariffs />;
       default: return renderDashboard();
     }
   };
@@ -251,7 +249,7 @@ export default function AdminDashboard() {
                 icon: Users
               },
               { key: 'payments', label: 'Paiements', icon: CreditCard },
-              { key: 'settings', label: 'Paramètres', icon: Settings },
+              { key: 'tariffs', label: 'Tarifs', icon: DollarSign },
             ].map(tab => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.key;
@@ -275,10 +273,6 @@ export default function AdminDashboard() {
           <div className="mt-6 p-4 bg-gray-800 rounded-lg border border-gray-700 flex-shrink-0">
             <h3 className="font-semibold text-white mb-3">Aperçu rapide</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Événements actifs</span>
-                <span className="font-semibold text-white">{evenements.filter(evt => evt.administrateur_id === user?.id).length}</span>
-              </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Ventes aujourd'hui</span>
                 <span className="font-semibold text-white">{ventesAujourdHui}</span>

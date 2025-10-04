@@ -54,6 +54,7 @@ Route::apiResource('users', UtilisateurController::class)->except(['index']);
 
 
 Route::get('/administrateurs', [UtilisateurController::class, 'LesAdministrateurs']);
+Route::apiResource('tarifs', TarifController::class);
 Route::get('/tarifs', [TarifController::class, 'index']);
 
 Route::get('/payments', [PaymentController::class, 'index']);
