@@ -9,6 +9,8 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AdminEvenementController;
 use App\Http\Controllers\UtilisateurController;
 use App\Http\Controllers\TarifController;
+use App\Http\Controllers\UtilisateurSuperAdminController;
+use App\Http\Controllers\EvenementSuperAdminController;
 
 
 /*
@@ -62,3 +64,7 @@ Route::get('/payments', [PaymentController::class, 'index']);
 // Récupérer tous les billets utilisés pour un admin donné
 Route::get('/billets/utilises/{adminId}', [BilletController::class, 'billetsUtilisesParAdmin']);
 Route::get('/evenements/admin/{id}', [EvenementController::class, 'evenementsParAdmin']);
+
+// Routes pour Super Admin - Gestion des utilisateurs et événements
+Route::apiResource('superUsers', UtilisateurSuperAdminController::class);
+Route::apiResource('superEvents', EvenementSuperAdminController::class);

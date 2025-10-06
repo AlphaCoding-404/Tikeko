@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
-import PrivateRoute from "./components/client/PrivateRoute";
+import RoleProtectedRoute from "./components/client/PrivateRoute";
 
 import Home from "./components/client/Home";
 import Login from "./components/client/Login";
@@ -33,33 +33,33 @@ function App() {
           <Route
             path="/tickets"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute>
                 <Tickets />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
           <Route
             path="/payment/:id"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute>
                 <Payment />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
            <Route
             path="/organisateur"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute roles={["organisateur", "administrateur","super_administrateur"]}>
                 <OrganisateurDashboard />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
            <Route
             path="/administrateur"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute roles={["administrateur", "super_administrateur"]}>
                 <AdminDashboard />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
 

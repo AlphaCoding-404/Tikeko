@@ -88,7 +88,7 @@ class AdminEvenementController extends Controller
         'categorie' => 'sometimes|string|max:100',
         'description' => 'sometimes|string',
         'longDescription' => 'nullable|string',
-        'photoEvenement' => 'nullable|file|mimes:jpg,jpeg,png,gif',
+        'photoEvenement' => 'nullable|file|mimes:jpg,jpeg,png,gif|max:5120',
         'videoEvenement' => 'nullable|file|mimes:mp4,avi,mov,wmv|max:20000',
         'evaluation' => 'nullable|numeric|min:0|max:5',
         'nombre_de_place' => 'sometimes|integer|min:1',

@@ -17,10 +17,21 @@ export default function Register() {
     const newErrors = {};
     if (!nom.trim()) newErrors.nom = "Nom obligatoire";
     if (!prenom.trim()) newErrors.prenom = "Prénom obligatoire";
-    if (!telephone.trim() || telephone.length < 10) newErrors.telephone = "Numéro invalide";
+
+    // Validation téléphone : commence par 034, 032, 033 ou 038 et 10 chiffres
+    const phoneRegex = /^(034|032|033|038)\d{7}$/;
+    if (!telephone.trim()) {
+      newErrors.telephone = "Numéro obligatoire";
+    } else if (!phoneRegex.test(telephone)) {
+      newErrors.telephone =
+        "Numéro invalide ! Doit commencer par 034, 032, 033 ou 038 et contenir 10 chiffres";
+    }
+
     if (!mdp) newErrors.mdp = "Mot de passe obligatoire";
     else if (mdp.length < 6) newErrors.mdp = "Minimum 6 caractères";
-    if (mdp !== mdpConfirmation) newErrors.mdpConfirmation = "Les mots de passe ne correspondent pas";
+    if (mdp !== mdpConfirmation)
+      newErrors.mdpConfirmation = "Les mots de passe ne correspondent pas";
+
     setClientErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -85,8 +96,9 @@ export default function Register() {
               type="text"
               placeholder="Téléphone"
               value={telephone}
-              onChange={e => setTelephone(e.target.value)}
+              onChange={e => setTelephone(e.target.value.replace(/\D/g, ""))}
               className="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 focus:border-blue-500"
+              maxLength={10}
             />
             {clientErrors.telephone && <p className="text-red-400 text-sm mt-1">{clientErrors.telephone}</p>}
             {errors.telephone && <p className="text-red-400 text-sm mt-1">{errors.telephone}</p>}

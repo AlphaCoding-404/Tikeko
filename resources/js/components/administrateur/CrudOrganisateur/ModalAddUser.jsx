@@ -10,18 +10,38 @@ export default function ModalAddUser({ onClose, onAdd }) {
   });
 
   const [error, setError] = useState("");
+  const [clientError, setClientError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+
+    // Pour le téléphone, on retire tous les caractères non numériques
+    if (name === "telephone") {
+      const numericValue = value.replace(/\D/g, "").slice(0, 10);
+      setFormData(prev => ({ ...prev, [name]: numericValue }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setClientError("");
 
+    // Validation téléphone
+    const phoneRegex = /^(034|032|033|038)\d{7}$/;
+    if (!phoneRegex.test(formData.telephone)) {
+      setClientError(
+        "Numéro invalide ! Doit commencer par 034, 032, 033 ou 038 et contenir 10 chiffres"
+      );
+      return;
+    }
+
+    // Validation mot de passe
     if (formData.mdp !== formData.mdp_confirmation) {
-      setError("Les mots de passe ne correspondent pas.");
+      setClientError("Les mots de passe ne correspondent pas.");
       return;
     }
 
@@ -40,6 +60,7 @@ export default function ModalAddUser({ onClose, onAdd }) {
       <div className="bg-gray-900 rounded-xl shadow-lg w-full max-w-md p-6 overflow-auto">
         <h2 className="text-2xl font-bold text-white mb-6 text-center">Ajouter un Organisateur</h2>
 
+        {clientError && <div className="text-red-400 mb-4 text-center">{clientError}</div>}
         {error && <div className="text-red-400 mb-4 text-center">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-4">

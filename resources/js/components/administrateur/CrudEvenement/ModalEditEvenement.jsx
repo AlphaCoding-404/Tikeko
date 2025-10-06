@@ -19,6 +19,7 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
     nombre_de_place: 1,
     tarif_id: "",
     staff: [],
+    etat: "", // Nouveau champ état
   });
   const [success, setSuccess] = useState(false);
 
@@ -37,7 +38,8 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
         evaluation: event.evaluation || "",
         nombre_de_place: event.nombre_de_place || 1,
         tarif_id: event.tarif_id || "",
-        staff: event.staff?.map(s => s.id) || [], // sélection actuelle
+        staff: event.staff?.map(s => s.id) || [],
+        etat: event.etat || "en approbation", // valeur initiale
       });
     }
   }, [event]);
@@ -69,7 +71,6 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
     });
 
     data.append("administrateur_id", user.id);
-    data.append("etat", event.etat || "en approbation");
 
     onSave(data);
 
@@ -130,6 +131,23 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
             <option value="">-- Sélectionner un tarif --</option>
             {tarifs.map(t => <option key={t.id} value={t.id}>{t.montant} MGA</option>)}
           </select>
+
+          {/* Statut uniquement pour super administrateur */}
+          {user.statut === "super_administrateur" && (
+            <>
+              <label className="col-span-2 text-white mt-4">Statut :</label>
+              <select
+                name="etat"
+                value={formData.etat}
+                onChange={handleChange}
+                className="col-span-2 p-2 rounded bg-gray-800 text-white"
+              >
+                <option value="en approbation">En approbation</option>
+                <option value="actif">Actif</option>
+                <option value="inactif">Inactif</option>
+              </select>
+            </>
+          )}
 
           {/* Boutons */}
           <div className="col-span-2 flex justify-end space-x-3 mt-4">
