@@ -9,7 +9,7 @@ export function useSuperEvents() {
   const fetchEvenements = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/api/superEvents");
+      const response = await api.get("/superEvents");
       const apiData = response.data;
 
       console.log("API superEvents =>", apiData);
@@ -39,7 +39,7 @@ export function useSuperEvents() {
   // 🔹 Ajouter un événement
   const addEvenement = async (formData) => {
     try {
-      const response = await api.post("/api/superEvents", formData, {
+      const response = await api.post("/superEvents", formData, {
         headers: { Accept: "application/json" },
       });
       const newEvent = response.data;
@@ -56,7 +56,7 @@ export function useSuperEvents() {
 
       if (formData instanceof FormData) {
         formData.append("_method", "PUT");
-        const res = await api.post(`/api/superEvents/${id}`, formData, {
+        const res = await api.post(`/superEvents/${id}`, formData, {
           headers: { Accept: "application/json" },
         });
         updatedEvent = res.data;
@@ -76,7 +76,7 @@ export function useSuperEvents() {
   // 🔹 Supprimer un événement
   const deleteEvenement = async (id) => {
     try {
-      await api.delete(`/api/superEvents/${id}`);
+      await api.delete(`/superEvents/${id}`);
       setEvenements(prev => prev.filter(e => e.id !== id));
     } catch (error) {
       console.error("Erreur lors de la suppression de l’événement", error);

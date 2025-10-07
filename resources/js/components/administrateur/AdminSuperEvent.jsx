@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import ModalVoirEvenement from "./CrudEvenement/ModalVoirEvenement";
 import ModalEditEvenement from "./CrudEvenement/ModalEditEvenement";
 import ModalDeleteEvenement from "./CrudEvenement/ModalDeleteEvenement";
 import ModalAddEvenement from "./CrudEvenement/ModalAddEvenement";
 import { useSuperEvents } from "../../hooks/useSuperEvents";
+import api from "../../AdminAxios";
 
 export default function AdminEvents() {
   const { evenements, loading, addEvenement, updateEvenement, deleteEvenement } = useSuperEvents();
@@ -12,17 +13,19 @@ export default function AdminEvents() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [modalType, setModalType] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [organisateurs, setOrganisateurs] = useState([]);
+  const [tarifs, setTarifs] = useState([]);
+  
+  useEffect(() => {
+  api.get("/organisateurs-tous")
+    .then(res => setOrganisateurs(res.data))
+    .catch(err => console.error(err));
 
-  // Exemple statique pour tests (ou à remplacer par un hook / API réel)
-  const organisateurs = [
-    { id: 1, nom: "Jean", prenom: "Dupont" },
-    { id: 2, nom: "Marie", prenom: "Durand" },
-  ];
-
-  const tarifs = [
-    { id: 1, type: "Standard", prix: 20 },
-    { id: 2, type: "VIP", prix: 50 },
-  ];
+  api.get("/tarifs")
+    .then(res => setTarifs(res.data))
+    .catch(err => console.error(err));
+}, []);
+  
 
   const openModal = (type, event) => {
     setSelectedEvent(event);

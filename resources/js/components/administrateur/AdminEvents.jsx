@@ -7,6 +7,7 @@ import ModalDeleteEvenement from "./CrudEvenement/ModalDeleteEvenement";
 import ModalAddEvenement from "./CrudEvenement/ModalAddEvenement";
 import { AuthContext } from "../../context/AuthContext";
 import { useContext } from "react";
+import api from "../../AdminAxios";
 
 export default function AdminEvents() {
   const { evenements, loading, addEvenement, updateEvenement, deleteEvenement } = useEvenements();
@@ -18,16 +19,14 @@ export default function AdminEvents() {
   const { user } = useContext(AuthContext);
 
   useEffect(() => {
-    fetch("/api/organisateurs-tous") // <-- nouvel endpoint qui renvoie tous les organisateurs
-      .then(res => res.json())
-      .then(data => setOrganisateurs(data))
-      .catch(err => console.error(err));
+  api.get("/organisateurs-tous")
+    .then(res => setOrganisateurs(res.data))
+    .catch(err => console.error(err));
 
-    fetch("/api/tarifs")
-      .then(res => res.json())
-      .then(data => setTarifs(data))
-      .catch(err => console.error(err));
-  }, []);
+  api.get("/tarifs")
+    .then(res => setTarifs(res.data))
+    .catch(err => console.error(err));
+}, []);
 
   const openModal = (type, event) => {
     setSelectedEvent(event);

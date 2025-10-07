@@ -13,7 +13,7 @@ export function useEvenements() {
 
     try {
       setLoading(true);
-      const { data } = await api.get("/api/AdminEvenements", {
+      const { data } = await api.get("/AdminEvenements", {
         params: { admin_id: user.id },
       });
       setEvenements(data);
@@ -32,7 +32,7 @@ export function useEvenements() {
   // 🔹 Ajouter un événement avec staff
   const addEvenement = async (formData) => {
     try {
-      const { data } = await api.post("/api/AdminEvenements", formData, {
+      const { data } = await api.post("/AdminEvenements", formData, {
         headers: { Accept: "application/json" },
       });
       setEvenements(prev => [...prev, data]);
@@ -47,7 +47,7 @@ export function useEvenements() {
       // Pour PUT avec FormData, Laravel nécessite _method=PUT
       formData.append("_method", "PUT");
 
-      const { data } = await api.post(`/api/AdminEvenements/${id}`, formData, {
+      const { data } = await api.post(`/AdminEvenements/${id}`, formData, {
         headers: { Accept: "application/json" },
       });
 
@@ -61,7 +61,7 @@ export function useEvenements() {
   // 🔹 Supprimer un événement
   const deleteEvenement = async (id) => {
     try {
-      await api.delete(`/api/AdminEvenements/${id}`);
+      await api.delete(`/AdminEvenements/${id}`);
       setEvenements(prev => prev.filter(e => e.id !== id));
     } catch (error) {
       console.error("Erreur lors de la suppression de l’événement", error);

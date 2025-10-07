@@ -8,9 +8,11 @@ use App\Models\Payment;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Illuminate\Support\Facades\Http;
 
 class PaymentController extends Controller
 {
+
     public function index(Request $request)
     {
         $adminId = $request->query('administrateur_id'); // ID de l'utilisateur connecté

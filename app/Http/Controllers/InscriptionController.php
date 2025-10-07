@@ -23,7 +23,7 @@ class InscriptionController extends Controller
             'prenom' => $validated['prenom'],
             'telephone' => $validated['telephone'],
             'mdp' => Hash::make($validated['mdp']),
-            'statut' => 'organisateur', // forcé
+            'statut' => 'client', // forcé
         ]);
 
         // Générer un token aléatoire

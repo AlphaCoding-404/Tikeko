@@ -28,7 +28,7 @@ class EvenementSuperAdminController extends Controller
             'photoEvenement' => 'nullable|file|mimes:jpg,jpeg,png,gif',
             'videoEvenement' => 'nullable|file|mimes:mp4,avi,mov,wmv|max:20000',
             'evaluation' => 'nullable|numeric|min:0|max:5',
-            'etat' => 'nullable|in:actif,inactif',
+            'etat' => 'nullable|in:actif,inactif,en approbation',
             'nombre_de_place' => 'required|integer|min:1',
             'administrateur_id' => 'required|exists:utilisateurs,id',
             'tarif_id' => 'required|exists:tarifs,id',

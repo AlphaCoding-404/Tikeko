@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge,setRecharge] = useState(true);
-  const baseUrl = "http://10.0.0.49:8000/storage/";
+  const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/";
     // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -428,7 +428,7 @@ export default function Home() {
           </div>
         </motion.section>
 
-        {/* ===== CARROUSEL ÉVÉNEMENTS POPULAIRES ===== */}
+{/* ===== CARROUSEL ÉVÉNEMENTS POPULAIRES ===== */}
         <motion.section
           className="mb-16"
           initial={{ opacity: 0, y: 20 }}
@@ -495,6 +495,7 @@ export default function Home() {
             ))}
           </Slider>
         </motion.section>
+
 
         {/* ===== SECTION PAIEMENT SÉCURISÉ ===== */}
         <motion.section

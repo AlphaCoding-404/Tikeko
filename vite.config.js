@@ -13,14 +13,11 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-   server: {
-        host: '0.0.0.0',
-        port: 5173,
+  server: {
+        host: true,
         strictPort: true,
-        hmr: {
-            host: '10.0.0.49', // VOTRE IP LOCALE
-            protocol: 'ws'
-        },
+        https: true,  // <-- HTTPS activé
+        port: 5173,    // port dev React
     },
     build: {
     sourcemap: true, // ou false si tu ne veux pas générer les maps

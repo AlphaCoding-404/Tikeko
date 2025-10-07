@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://10.0.0.49:8000", // ton backend Laravel
+  baseURL: "https://foilable-imbricative-leota.ngrok-free.dev/api", // ton backend Laravel
   headers: {
     "Accept": "application/json",
   },
