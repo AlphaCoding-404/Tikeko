@@ -1,11 +1,11 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
-import { QrCode, Ticket, Calendar, LogOut } from "lucide-react";
+import { QrCode, Ticket, Calendar, LogOut, Check } from "lucide-react";
 import { useEvents } from "../../hooks/useOrgEvenement";
 import { useBillets } from "../../hooks/useOrgBillet";
 import { useBilletValidation } from "../../hooks/useBilletValidation";
-import { BrowserMultiFormatReader } from "@zxing/browser";
+import QrScanner from "./QrScanner";
 
 export default function OrganisateurDashboard() {
   const { user, logout } = useContext(AuthContext);
@@ -18,26 +18,35 @@ export default function OrganisateurDashboard() {
   const [ticketData, setTicketData] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [cameraActive, setCameraActive] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
 
   const userId = location.state?.userId || user?.id;
 
-  // Référence pour le scanner ZXing
-  const codeReaderRef = useRef(null);
-
-  // Données venant des hooks
   const { events } = useEvents(userId);
   const { billets } = useBillets(selectedEvent?.id);
   const { validateTicket } = useBilletValidation();
 
   useEffect(() => {
-    if (events.length > 0 && !selectedEvent) {
-      setSelectedEvent(events[0]);
-    }
+    if (events.length > 0 && !selectedEvent) setSelectedEvent(events[0]);
   }, [events]);
 
   const handleLogout = () => {
     logout();
     navigate("/");
+  };
+
+  // --- Fonctions audio ---
+  const playBeep = () => {
+    const audio = new Audio("/sounds/beepSucess.wav");
+    audio.volume = 0.6;
+    audio.play().catch(() => {});
+  };
+
+  const playError = () => {
+    const audio = new Audio("/sounds/beepError.wav");
+    audio.volume = 0.6;
+    audio.play().catch(() => {});
   };
 
   // --- Scan manuel ---
@@ -46,89 +55,30 @@ export default function OrganisateurDashboard() {
       alert("Veuillez entrer un code de ticket");
       return;
     }
-
     setScanning(true);
     setTimeout(() => {
       const foundTicket = billets.find(
         (t) => t.qr_code?.trim().toLowerCase() === ticketData.trim().toLowerCase()
       );
 
-      if (foundTicket) setScanResult(foundTicket);
-      else setScanResult({ error: "Ticket non trouvé ou invalide" });
+      if (!foundTicket) {
+        playError();
+        setScanResult({ error: "Ticket non trouvé ou invalide" });
+      } else if (foundTicket.etat === "utilisé") {
+        playError();
+        setScanResult({ error: `Ticket ${foundTicket.qr_code} déjà utilisé` });
+      } else {
+        playBeep();
+        setScanResult(foundTicket);
+      }
 
       setScanning(false);
     }, 500);
   };
 
-  // --- Scan par caméra ---
-  const handleScanCamera = async () => {
-    if (!("mediaDevices" in navigator) || !navigator.mediaDevices.getUserMedia) {
-      alert(
-        "Votre navigateur ne supporte pas l'accès à la caméra. Utilisez un navigateur moderne et HTTPS."
-      );
-      return;
-    }
-
-    try {
-      codeReaderRef.current = new BrowserMultiFormatReader();
-      setCameraActive(true);
-
-      const constraints = { video: { facingMode: "environment" } };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-
-      const videoElement = document.getElementById("video");
-      videoElement.srcObject = stream;
-      videoElement.play();
-
-      const result = await codeReaderRef.current.decodeOnceFromVideoDevice(undefined, "video");
-
-      // Stop caméra après scan
-      stopCamera();
-
-      const foundTicket = billets.find((t) => t.qr_code === result.text);
-      setScanResult(foundTicket || { error: "Ticket non trouvé" });
-    } catch (err) {
-      console.error(err);
-      alert("Impossible d'accéder à la caméra ou de scanner le QR code.");
-      stopCamera();
-    }
-  };
-
-  const stopCamera = () => {
-    if (codeReaderRef.current) codeReaderRef.current.reset();
-
-    const videoElement = document.getElementById("video");
-    if (videoElement?.srcObject) {
-      videoElement.srcObject.getTracks().forEach((track) => track.stop());
-      videoElement.srcObject = null;
-    }
-
-    setCameraActive(false);
-  };
-
-  // --- Validation ticket ---
-  const handleValidateTicket = async () => {
-    if (!scanResult) return;
-    try {
-      await validateTicket(scanResult.qr_code);
-      alert(`Ticket ${scanResult.qr_code} validé avec succès !`);
-      setScanResult(null);
-      setTicketData("");
-    } catch (err) {
-      console.error(err);
-      alert("Erreur lors de la validation du ticket.");
-    }
-  };
-
-  // Filtrage billets
   const filteredTickets = selectedEvent
     ? billets.filter((ticket) => ticket.evenement_id === selectedEvent.id)
     : [];
-  // Calcul dynamique par événement
-        const eventBillets = billets.filter(t => t.evenement_id === filteredTickets.id);
-        const billetsScannes = eventBillets.filter(t => t.etat === "utilisé").length;
-
-  
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
@@ -173,6 +123,7 @@ export default function OrganisateurDashboard() {
             <div className="bg-gray-900 p-4 rounded-lg shadow-md">
               <h2 className="text-lg font-semibold mb-4">📷 Scanner un ticket</h2>
 
+              {/* Sélection événement */}
               <div className="mb-4">
                 <label className="block text-sm mb-1">Sélectionner un événement</label>
                 <select
@@ -209,20 +160,49 @@ export default function OrganisateurDashboard() {
                 {scanning ? "⏳ Scan en cours..." : "Scanner le ticket"}
               </button>
 
-              {/* Scan caméra */}
+              {/* Scan caméra moderne */}
               <div className="mt-4">
                 {!cameraActive ? (
                   <button
-                    onClick={handleScanCamera}
+                    onClick={() => setCameraActive(true)}
                     className="w-full bg-indigo-600 hover:bg-indigo-700 py-2 rounded font-medium"
                   >
                     📹 Scanner avec la caméra
                   </button>
                 ) : (
                   <>
-                    <video id="video" className="w-full rounded-lg mt-2" />
+                    <QrScanner
+                      onScanSuccess={async (code) => {
+                        const foundTicket = billets.find(
+                          (t) => t.qr_code?.trim() === code.trim()
+                        );
+
+                        if (!foundTicket) {
+                          playError();
+                          setModalMessage("❌ Ticket non reconnu ou invalide");
+                        } else if (foundTicket.etat === "utilisé") {
+                          playError();
+                          setModalMessage(`❌ Ticket ${foundTicket.qr_code} déjà utilisé`);
+                        } else {
+                          try {
+                            await validateTicket(foundTicket.qr_code);
+                            playBeep();
+                            setModalMessage(`✅ Ticket ${foundTicket.qr_code} validé avec succès !`);
+                          } catch (err) {
+                            console.error("Erreur validation ticket:", err);
+                            playError();
+                            setModalMessage(`❌ Erreur lors de la validation`);
+                          }
+                        }
+
+                        setShowModal(true);
+                        setTimeout(() => setShowModal(false), 3000);
+                        setCameraActive(false);
+                      }}
+                      onScanError={(err) => console.warn("Erreur de scan :", err)}
+                    />
                     <button
-                      onClick={stopCamera}
+                      onClick={() => setCameraActive(false)}
                       className="w-full mt-2 bg-red-600 hover:bg-red-700 py-2 rounded font-medium"
                     >
                       ✖️ Arrêter la caméra
@@ -230,150 +210,121 @@ export default function OrganisateurDashboard() {
                   </>
                 )}
               </div>
-            </div>
 
-            {scanResult && (
-              <div className="bg-gray-900 p-4 rounded-lg shadow-md transition-all duration-200">
-                <h3 className="text-lg font-semibold mb-4">Résultat du scan</h3>
-                {scanResult.error ? (
+              {/* Résultat scan manuel */}
+              {scanResult && scanResult.error && (
+                <div className="bg-gray-900 p-4 rounded-lg shadow-md mt-4">
+                  <h3 className="text-lg font-semibold mb-2">Résultat du scan manuel</h3>
                   <div className="text-red-400">{scanResult.error}</div>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <p className="text-gray-400 text-sm">Client</p>
-                        <p className="font-medium">{scanResult.client?.prenom}</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-400 text-sm">Type</p>
-                        <p className="font-medium">{scanResult.evenement?.tarif?.type}</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-400 text-sm">Prix</p>
-                        <p className="font-medium">{scanResult.evenement?.tarif?.montant}</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-400 text-sm">Statut</p>
-                        <span
-                          className={`px-2 py-1 rounded text-xs ${
-                            scanResult.etat === "utilisé"
-                              ? "bg-red-900 text-red-200"
-                              : "bg-green-900 text-green-200"
-                          }`}
-                        >
-                          {scanResult.etat}
-                        </span>
-                      </div>
-                    </div>
-                    {scanResult.etat !== "utilisé" && (
-                      <button
-                        onClick={handleValidateTicket}
-                        className="w-full bg-green-600 hover:bg-green-700 py-2 rounded font-medium"
-                      >
-                        ✅ Valider l'entrée
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-       {/* --- Événements --- */}
-        {activeTab === "evenements" && (
-        <div>
-            <h2 className="text-lg font-semibold mb-4">🎉 Mes événements</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-                {events.map(event => (
-                <div key={event.id} className="bg-gray-900 p-4 rounded-lg shadow hover:scale-[1.02] transition">
-                    <h3 className="font-semibold text-lg mb-2">{event.titre}</h3>
-                    <p className="text-gray-400 mb-1">
-                        {event.dateEvenement} à {event.heure}
-                    </p>
-                    <p className="text-gray-400 mb-3">{event.lieu}</p>
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className="bg-gray-800 p-2 rounded">
-                            <p className="text-sm text-gray-400">Total</p>
-                            <p className="font-bold">{event.nombre_de_place}</p>
-                        </div>
-                        <div className="bg-gray-800 p-2 rounded">
-                            <p className="text-sm text-gray-400">Scannés</p>
-                            <p className="font-bold text-green-400">
-                               {billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length}
-                            </p>
-                        </div>
-                        <div className="bg-gray-800 p-2 rounded">
-                            <p className="text-sm text-gray-400">Restants</p>
-                            <p className="font-bold">{event.nombre_de_place - billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length} </p>
-                        </div>
-                    </div>
-                </div>
-                ))}
+        {/* --- Modale réussite scan caméra --- */}
+        {showModal && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+            <div className="bg-gray-900 p-6 rounded-lg shadow-lg w-80 text-center">
+              <Check className="mx-auto mb-3 text-green-400" size={36} />
+              <p className="mb-4">{modalMessage}</p>
             </div>
-        </div>
+          </div>
         )}
 
-          {activeTab === "billets" && (
-        <div>
-            <h2 className="text-lg font-semibold mb-4">🎟️ Billets à scanner</h2>
+        {/* --- Événements --- */}
+        {activeTab === "evenements" && (
+          <div>
+            <h2 className="text-lg font-semibold mb-4">🎉 Mes événements</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {events.map((event) => (
+                <div key={event.id} className="bg-gray-900 p-4 rounded-lg shadow hover:scale-[1.02] transition">
+                  <h3 className="font-semibold text-lg mb-2">{event.titre}</h3>
+                  <p className="text-gray-400 mb-1">{event.dateEvenement} à {event.heure}</p>
+                  <p className="text-gray-400 mb-3">{event.lieu}</p>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="bg-gray-800 p-2 rounded">
+                      <p className="text-sm text-gray-400">Total</p>
+                      <p className="font-bold">{event.nombre_de_place}</p>
+                    </div>
+                    <div className="bg-gray-800 p-2 rounded">
+                      <p className="text-sm text-gray-400">Scannés</p>
+                      <p className="font-bold text-green-400">
+                        {billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length}
+                      </p>
+                    </div>
+                    <div className="bg-gray-800 p-2 rounded">
+                      <p className="text-sm text-gray-400">Restants</p>
+                      <p className="font-bold">
+                        {event.nombre_de_place - billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-            {/* Select événement */}
+        {/* --- Billets --- */}
+        {activeTab === "billets" && (
+          <div>
+            <h2 className="text-lg font-semibold mb-4">🎟️ Billets à scanner</h2>
             <div className="mb-4">
-                <label className="block text-sm mb-2">Filtrer par événement</label>
-                <select className="w-full p-2 rounded bg-gray-800 border border-gray-700" value={selectedEvent?.id || ""
-                    } onChange={e=> {
-                    const eventId = parseInt(e.target.value);
-                    setSelectedEvent(events.find(ev => ev.id === eventId));
-                    }}
-                    >
-                    {events.map(event => (
-                    <option key={event.id} value={event.id}>
-                        {event.titre} - {event.dateEvenement}
-                    </option>
-                    ))}
-                </select>
+              <label className="block text-sm mb-2">Filtrer par événement</label>
+              <select
+                className="w-full p-2 rounded bg-gray-800 border border-gray-700"
+                value={selectedEvent?.id || ""}
+                onChange={e => setSelectedEvent(events.find(ev => ev.id === parseInt(e.target.value)))}
+              >
+                {events.map(event => (
+                  <option key={event.id} value={event.id}>
+                    {event.titre} - {event.dateEvenement}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* Table billets */}
             {selectedEvent ? (
-            filteredTickets.length > 0 ? (
-            <div className="overflow-x-auto rounded-lg shadow">
-                <table className="w-full bg-gray-900">
+              filteredTickets.length > 0 ? (
+                <div className="overflow-x-auto rounded-lg shadow">
+                  <table className="w-full bg-gray-900">
                     <thead>
-                        <tr className="border-b border-gray-700 text-gray-300">
-                            <th className="p-3 text-left">Code</th>
-                            <th className="p-3 text-left">Client</th>
-                            <th className="p-3 text-left">Type</th>
-                            <th className="p-3 text-left">Etat</th>
-                        </tr>
+                      <tr className="border-b border-gray-700 text-gray-300">
+                        <th className="p-3 text-left">Code</th>
+                        <th className="p-3 text-left">Client</th>
+                        <th className="p-3 text-left">Type</th>
+                        <th className="p-3 text-left">Etat</th>
+                      </tr>
                     </thead>
                     <tbody>
-                        {filteredTickets.map(ticket => (
+                      {filteredTickets.map(ticket => (
                         <tr key={ticket.id} className="border-b border-gray-800 hover:bg-gray-800/50">
-                            <td className="p-3">{ticket.qr_code}</td>
-                            <td className="p-3">{ticket.client?.prenom}</td>
-                            <td className="p-3">{ticket.evenement?.tarif?.type}</td>
-                            <td className="p-3">
-                                <span className={`px-2 py-1 rounded text-xs ${ ticket.etat === "utilisé"
-                                    ? "bg-red-900 text-red-200" : "bg-green-900 text-green-200" }`}>
-                                    {ticket.etat}
-                                </span>
-                            </td>
+                          <td className="p-3">{ticket.qr_code}</td>
+                          <td className="p-3">{ticket.client?.prenom}</td>
+                          <td className="p-3">{ticket.evenement?.tarif?.type}</td>
+                          <td className="p-3">
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              ticket.etat === "utilisé"
+                                ? "bg-red-900 text-red-200"
+                                : "bg-green-900 text-green-200"
+                            }`}>
+                              {ticket.etat}
+                            </span>
+                          </td>
                         </tr>
-                        ))}
+                      ))}
                     </tbody>
-                </table>
+                  </table>
                 </div>
-            ) : (
+              ) : (
                 <p className="text-gray-400">Aucun billet pour cet événement.</p>
-                )
-                ) : (
-                <p className="text-gray-400">Veuillez sélectionner un événement.</p>
-                )}
-            </div>
+              )
+            ) : (
+              <p className="text-gray-400">Veuillez sélectionner un événement.</p>
             )}
-
+          </div>
+        )}
       </div>
     </div>
   );

@@ -97,7 +97,7 @@ export default function Ticket({ billet }) {
 
               <div className="flex justify-center mb-6">
                 <div className="bg-white p-4 rounded-xl">
-                 <QRCodeCanvas value={ticket.qr_code} />
+                    <QRCodeCanvas value={ticket.qr_code} size={200} />
                 </div>
               </div>
 
