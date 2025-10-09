@@ -19,16 +19,16 @@ class PaymentController extends Controller
 
         // On récupère tous les paiements, filtrés par admin si fourni
         $payments = Payment::with([
-            'billet' => function($q) {
+            'billet' => function ($q) {
                 $q->with(['evenement', 'client']);
             }
         ])
-        ->when($adminId, function ($q) use ($adminId) {
-            $q->whereHas('billet.evenement', function ($q2) use ($adminId) {
-                $q2->where('administrateur_id', $adminId);
-            });
-        })
-        ->get();
+            ->when($adminId, function ($q) use ($adminId) {
+                $q->whereHas('billet.evenement', function ($q2) use ($adminId) {
+                    $q2->where('administrateur_id', $adminId);
+                });
+            })
+            ->get();
 
         // Formatage pour le frontend
         $paymentsData = $payments->map(function ($payment) {
@@ -47,63 +47,63 @@ class PaymentController extends Controller
 
         return response()->json($paymentsData);
     }
-    // PaymentController.php
     public function store(Request $request)
     {
         $numero = $request->numero ?? $request->user()->telephone;
 
-            if (!$numero) {
-                return response()->json([
-                    'message' => 'Le numéro de téléphone est requis.'
-                ], 422);
-            }
+        if (!$numero) {
+            return response()->json([
+                'message' => 'Le numéro de téléphone est requis.'
+            ], 422);
+        }
+
         $request->validate([
             'evenement_id' => 'required|exists:evenements,id',
-            'methode' => 'required|string',// Mvola, Visa, etc.
-
+            'methode' => 'required|string',
+            'quantite' => 'nullable|integer|min:1',
         ]);
 
         $user = $request->user();
-         // Vérifier si l'utilisateur a déjà payé pour cet événement
-        $existingPayment = Billet::where('client_id', $user->id)
-            ->where('evenement_id', $request->evenement_id)
-            ->first();
+        $quantite = $request->quantite ?? 1;
 
-        if ($existingPayment) {
-            return response()->json([
-                'message' => 'Vous avez déjà réservé un billet pour cet événement.'
-            ], 400);
+        // Récupération de l'événement et du tarif
+        $evenement = \App\Models\Evenement::with('tarif')->findOrFail($request->evenement_id);
+        $montantUnitaire = $evenement->tarif->montant;
+        $montantTotal = $montantUnitaire * $quantite;
+
+        $billets = [];
+
+        // 🔁 Création des billets
+        for ($i = 0; $i < $quantite; $i++) {
+            $qrCode = 'TKT' . strtoupper(substr(md5($user->id . time() . rand()), 0, 8));
+
+            $billet = \App\Models\Billet::create([
+                'qr_code' => $qrCode,
+                'etat' => 'non utilisé',
+                'nombre_de_personne' => 1,
+                'evenement_id' => $evenement->id,
+                'client_id' => $user->id,
+            ]);
+
+            $billets[] = $billet->load('evenement.tarif'); // ✅ ici on charge les relations billet par billet
         }
 
-        // Générer un identifiant unique pour le QR code
-        $qrCode ='TKT' . strtoupper(substr(md5($user->id . time() . rand()), 0, 6));
-
-        // Création du billet
-        $billet = Billet::create([
-            'qr_code' => $qrCode,
-            'etat' => 'non utilisé',
-            'nombre_de_personne' => 1,
-            'evenement_id' => $request->evenement_id,
+        // 💳 Création du paiement global
+        $payment = \App\Models\Payment::create([
+            'billet_id' => $billets[0]->id,
+            'evenement_id' => $evenement->id,
             'client_id' => $user->id,
-        ]);
-
-        // Création du paiement
-        $payment = Payment::create([
-            'billet_id' => $billet->id,
-            'evenement_id' => $request->evenement_id,
-            'client_id' => $user->id,
-            'montant' => $billet->evenement->tarif->montant,
+            'montant' => $montantTotal,
             'type' => $request->methode,
-            'date_de_payment' => now(), // <- date actuelle // ici le type de paiement
+            'date_de_payment' => now(),
             'statut' => 'success',
         ]);
 
-        return response()->json(
-            [
-                'message' => 'Paiement réussi',
-                'ticket' => $billet->load('evenement.tarif'),
-            ],
-            201,
-        );
+        return response()->json([
+            'message' => 'Paiement réussi',
+            'tickets' => $billets,
+            'quantite' => $quantite,
+            'montant_total' => $montantTotal,
+        ], 201);
     }
 }

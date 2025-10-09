@@ -4,13 +4,11 @@ import { AuthContext } from "../../context/AuthContext";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
-  CreditCard,
   Smartphone,
   Shield,
   Check,
   MapPin,
   Calendar,
-  Clock
 } from "lucide-react";
 import useEventDetails from "../../hooks/useEventDetails";
 import usePayment from "../../hooks/usePayment";
@@ -20,11 +18,12 @@ export default function Payment() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { evenement, loading } = useEventDetails(id);
-  const { makePayment, loading: paymentLoading, error, ticket } = usePayment();
+  const { makePayment, loading: paymentLoading, error } = usePayment();
 
   const [paymentMethod, setPaymentMethod] = useState("Mvola");
-  const [numero, setNumero] = useState(user.telephone || ""); // récupère le numéro de l'utilisateur
+  const [numero, setNumero] = useState(user.telephone || "");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [quantity, setQuantity] = useState(1); // nombre de billets
 
   if (loading) {
     return (
@@ -46,17 +45,22 @@ export default function Payment() {
     const result = await makePayment({
       evenement_id: evenement.id,
       methode: paymentMethod,
-      numero: numero, // passe le numéro au controller
+      numero: numero,
+      quantite: quantity,
     });
-    if (result?.ticket) {
+
+    if (result?.tickets?.length > 0) {
       setIsSuccess(true);
-      setTimeout(() => navigate(`/ticket/${result.ticket.id}`), 2000);
+      // Redirection vers le premier billet
+      setTimeout(() => navigate(`/ticket/${result.tickets[0].id}`), 2000);
     }
   };
 
+  const total = (evenement.tarif?.montant || 0) * quantity;
+
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-4 overflow-hidden">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -67,7 +71,8 @@ export default function Payment() {
           </div>
           <h2 className="text-2xl font-bold mb-4">Paiement Réussi!</h2>
           <p className="text-gray-300 mb-6">
-            Votre billet a été réservé avec succès. Vous allez être redirigé vers votre billet.
+            Vous avez réservé {quantity} billet{quantity > 1 ? "s" : ""} avec
+            succès. Vous allez être redirigé vers votre premier billet.
           </p>
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto"></div>
         </motion.div>
@@ -76,7 +81,7 @@ export default function Payment() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-200">
+    <div className="relative min-h-screen bg-gray-950 text-gray-200 overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-gray-800 flex items-center">
         <button onClick={() => navigate("/")} className="p-2 mr-2">
@@ -95,15 +100,41 @@ export default function Payment() {
           <h2 className="text-lg font-semibold mb-3">{evenement?.titre}</h2>
           <div className="flex items-center text-sm text-gray-400 mb-2">
             <Calendar className="w-4 h-4 mr-2" />
-            <span>{evenement?.dateEvenement} • {evenement?.heure}</span>
+            <span>
+              {evenement?.dateEvenement} • {evenement?.heure}
+            </span>
           </div>
           <div className="flex items-center text-sm text-gray-400 mb-3">
             <MapPin className="w-4 h-4 mr-2" />
             <span>{evenement?.lieu}</span>
           </div>
-          <div className="flex justify-between items-center pt-3 border-t border-gray-800">
-            <span className="text-sm">1 billet</span>
-            <span className="font-bold text-lg">{evenement.tarif?.montant} MGA</span>
+
+          {/* Sélecteur de quantité */}
+          <div className="flex justify-between items-center border-t border-gray-800 pt-3 mt-3">
+            <span className="text-sm">Nombre de billets</span>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="px-3 py-1 bg-gray-800 rounded-lg text-lg font-bold"
+              >
+                −
+              </button>
+              <span className="text-lg font-semibold">{quantity}</span>
+              <button
+                onClick={() => setQuantity((q) => q + 1)}
+                className="px-3 py-1 bg-gray-800 rounded-lg text-lg font-bold"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          {/* Total avec séparateur de milliers */}
+          <div className="flex justify-between items-center pt-3 border-t border-gray-800 mt-3">
+            <span className="text-sm">Total</span>
+            <span className="font-bold text-lg">
+              {total.toLocaleString("fr-FR")} MGA
+            </span>
           </div>
         </motion.div>
 
@@ -117,7 +148,7 @@ export default function Payment() {
           <label className="block text-gray-400 mb-2">Numéro MVola</label>
           <input
             type="text"
-            value={user.telephone || numero}
+            value={numero}
             onChange={(e) => setNumero(e.target.value)}
             className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="034xxxxxxxx"
@@ -170,7 +201,7 @@ export default function Payment() {
               Traitement en cours...
             </div>
           ) : (
-            `Payer ${evenement.tarif?.montant} Ar`
+            `Payer ${total.toLocaleString("fr-FR")} Ar`
           )}
         </motion.button>
 

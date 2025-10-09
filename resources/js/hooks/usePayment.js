@@ -4,34 +4,42 @@ import api from "../axios"; // ton instance axios configurée avec baseURL et he
 export default function usePayment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [ticket, setTicket] = useState(null);
+  const [tickets, setTickets] = useState([]); // ✅ on stocke plusieurs billets
 
-  const makePayment = async ({ evenement_id, methode }) => {
-  setLoading(true);
-  setError(null);
+  const makePayment = async ({ evenement_id, methode, numero, quantite = 1 }) => {
+    setLoading(true);
+    setError(null);
 
-  try {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-    const res = await api.post(
-      "/payments",
-      { evenement_id, methode }, // envoi de la méthode de paiement
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+      const res = await api.post(
+        "/payments",
+        { evenement_id, methode, numero, quantite }, // on envoie la quantité et le numéro
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-    setTicket(res.data.ticket);
-    setLoading(false);
-    return res.data;
-  } catch (err) {
-    setError(err.response?.data?.message || err.message);
-    setLoading(false);
-    return null;
-  }
-};
+      // ✅ Mettre à jour le state avec tous les billets créés
+      setTickets(res.data.tickets || []);
+      setLoading(false);
 
-  return { makePayment, loading, error, ticket };
+      // Retourner toutes les infos utiles au composant
+      return {
+        tickets: res.data.tickets,
+        quantite: res.data.quantite,
+        montant_total: res.data.montant_total,
+        message: res.data.message,
+      };
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+      setLoading(false);
+      return null;
+    }
+  };
+
+  return { makePayment, loading, error, tickets };
 }
