@@ -50,9 +50,17 @@ class PaymentController extends Controller
     // PaymentController.php
     public function store(Request $request)
     {
+        $numero = $request->numero ?? $request->user()->telephone;
+
+            if (!$numero) {
+                return response()->json([
+                    'message' => 'Le numéro de téléphone est requis.'
+                ], 422);
+            }
         $request->validate([
             'evenement_id' => 'required|exists:evenements,id',
-            'methode' => 'required|string', // Mvola, Visa, etc.
+            'methode' => 'required|string',// Mvola, Visa, etc.
+
         ]);
 
         $user = $request->user();

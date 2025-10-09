@@ -23,6 +23,7 @@ export default function Payment() {
   const { makePayment, loading: paymentLoading, error, ticket } = usePayment();
 
   const [paymentMethod, setPaymentMethod] = useState("Mvola");
+  const [numero, setNumero] = useState(user.telephone || ""); // récupère le numéro de l'utilisateur
   const [isSuccess, setIsSuccess] = useState(false);
 
   if (loading) {
@@ -42,7 +43,11 @@ export default function Payment() {
   }
 
   const handlePayment = async () => {
-    const result = await makePayment({ evenement_id: evenement.id, methode: paymentMethod });
+    const result = await makePayment({
+      evenement_id: evenement.id,
+      methode: paymentMethod,
+      numero: numero, // passe le numéro au controller
+    });
     if (result?.ticket) {
       setIsSuccess(true);
       setTimeout(() => navigate(`/ticket/${result.ticket.id}`), 2000);
@@ -100,6 +105,23 @@ export default function Payment() {
             <span className="text-sm">1 billet</span>
             <span className="font-bold text-lg">{evenement.tarif?.montant} MGA</span>
           </div>
+        </motion.div>
+
+        {/* Input numéro */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="bg-gray-900 rounded-xl p-4 mb-6"
+        >
+          <label className="block text-gray-400 mb-2">Numéro MVola</label>
+          <input
+            type="text"
+            value={user.telephone || numero}
+            onChange={(e) => setNumero(e.target.value)}
+            className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="034xxxxxxxx"
+          />
         </motion.div>
 
         {/* Méthodes de paiement */}
