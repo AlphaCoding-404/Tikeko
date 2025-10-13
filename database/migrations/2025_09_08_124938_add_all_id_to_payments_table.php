@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('payments', function (Blueprint $table) {
-            $table->unsignedBigInteger('billet_id');
-            $table->foreign('billet_id')->references('id')->on('billets')->onDelete('cascade');
+       Schema::table('billets', function (Blueprint $table) {
+        $table->unsignedBigInteger('payment_id')->nullable()->after('id');
+        $table->foreign('payment_id')->references('id')->on('payments')->onDelete('set null');
         });
     }
 
@@ -22,9 +22,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('payments', function (Blueprint $table) {
-            $table->dropForeign(['billet_id']);
-            $table->dropColumn('billet_id');
-        });
+        Schema::table('billets', function (Blueprint $table) {
+        $table->dropForeign(['payment_id']);
+        $table->dropColumn('payment_id');
+    });
     }
 };

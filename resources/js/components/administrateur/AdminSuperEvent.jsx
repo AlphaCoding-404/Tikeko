@@ -76,6 +76,7 @@ export default function AdminEvents() {
               <th className="pb-3 text-gray-400">Staff</th>
               <th className="pb-3 text-gray-400">Statut</th>
               <th className="pb-3 text-gray-400">Places</th>
+              <th className="pb-3 text-gray-400">Administrateur</th>
               <th className="pb-3 text-gray-400">Actions</th>
             </tr>
           </thead>
@@ -101,6 +102,7 @@ export default function AdminEvents() {
                     </span>
                   </td>
                   <td className="py-4 text-gray-300">{event.nombre_de_place}</td>
+                  <td className="py-4 text-gray-300">{event.administrateur?.prenom} {event.administrateur?.nom}</td>
                   <td className="py-4 flex space-x-2">
                     <button
                       onClick={() => openModal("voir", event)}

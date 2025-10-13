@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Billet;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -79,32 +80,51 @@ class BilletController extends Controller
 
     // Valider un billet
     public function validateTicket(Request $request, $qr_code)
-    {
-        $billet = Billet::where('qr_code', $qr_code)->first();
+{
+    $billet = Billet::where('qr_code', $qr_code)->first();
 
-        if (!$billet) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Billet non trouvé'
-            ], 404);
-        }
-
-        if ($billet->etat === 'utilisé') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Billet déjà validé'
-            ], 400);
-        }
-
-        $billet->etat = 'utilisé';
-        $billet->save();
-
+    if (!$billet) {
         return response()->json([
-            'success' => true,
-            'message' => 'Billet validé avec succès',
-            'data' => $billet
-        ]);
+            'success' => false,
+            'message' => 'Billet non trouvé'
+        ], 404);
     }
+
+    if ($billet->etat === 'utilisé') {
+        return response()->json([
+            'success' => false,
+            'message' => 'Billet déjà validé'
+        ], 400);
+    }
+
+    // 🔹 Marquer le billet comme utilisé
+    $billet->etat = 'utilisé';
+    $billet->save();
+
+    // 🔹 Vérifier s'il y a un paiement associé
+    if ($billet->payment_id) {
+        $payment = Payment::find($billet->payment_id);
+
+        if ($payment) {
+            // Option 1 : marquer le paiement comme payé uniquement si tous les billets sont utilisés
+            $allUsed = $payment->billets->every(fn($b) => $b->etat === 'utilisé');
+            if ($allUsed) {
+                $payment->statut = 'payé';
+                $payment->save();
+            }
+
+            // Option 2 : si tu veux marquer le paiement payé dès qu’un billet est validé, remplace le bloc ci-dessus par :
+            // $payment->statut = 'payé';
+            // $payment->save();
+        }
+    }
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Billet validé avec succès',
+        'data' => $billet
+    ]);
+}
     public function billetsUtilisesParAdmin($adminId)
     {
         $billets = Billet::where('etat', 'utilisé')

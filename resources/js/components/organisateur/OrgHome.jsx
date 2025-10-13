@@ -36,7 +36,7 @@ export default function OrganisateurDashboard() {
     navigate("/");
   };
 
-  // --- Fonctions audio ---
+  // --- Sons ---
   const playBeep = () => {
     const audio = new Audio("/sounds/beepSucess.wav");
     audio.volume = 0.6;
@@ -49,31 +49,43 @@ export default function OrganisateurDashboard() {
     audio.play().catch(() => {});
   };
 
-  // --- Scan manuel ---
+  // --- Scan manuel (identique à ton ancien code) ---
   const handleScanManual = () => {
     if (!ticketData.trim()) {
       alert("Veuillez entrer un code de ticket");
       return;
     }
+
     setScanning(true);
     setTimeout(() => {
       const foundTicket = billets.find(
         (t) => t.qr_code?.trim().toLowerCase() === ticketData.trim().toLowerCase()
       );
 
-      if (!foundTicket) {
-        playError();
-        setScanResult({ error: "Ticket non trouvé ou invalide" });
-      } else if (foundTicket.etat === "utilisé") {
-        playError();
-        setScanResult({ error: `Ticket ${foundTicket.qr_code} déjà utilisé` });
-      } else {
-        playBeep();
+      if (foundTicket) {
         setScanResult(foundTicket);
+      } else {
+        setScanResult({ error: "Ticket non trouvé ou invalide" });
       }
 
       setScanning(false);
     }, 500);
+  };
+
+  // --- Validation ticket ---
+  const handleValidateTicket = async () => {
+    if (!scanResult) return;
+    try {
+      await validateTicket(scanResult.qr_code);
+      setModalMessage(`✅ Ticket ${scanResult.qr_code} validé avec succès !`);
+      setShowModal(true);
+      setTimeout(() => setShowModal(false), 3000);
+      setScanResult(null);
+      setTicketData("");
+    } catch (err) {
+      console.error(err);
+      alert("Erreur lors de la validation du ticket.");
+    }
   };
 
   const filteredTickets = selectedEvent
@@ -211,11 +223,50 @@ export default function OrganisateurDashboard() {
                 )}
               </div>
 
-              {/* Résultat scan manuel */}
-              {scanResult && scanResult.error && (
-                <div className="bg-gray-900 p-4 rounded-lg shadow-md mt-4">
+              {/* Résultat scan manuel (ancien style complet) */}
+              {scanResult && (
+                <div className="bg-gray-900 p-4 rounded-lg shadow-md mt-4 transition-all duration-200">
                   <h3 className="text-lg font-semibold mb-2">Résultat du scan manuel</h3>
-                  <div className="text-red-400">{scanResult.error}</div>
+                  {scanResult.error ? (
+                    <div className="text-red-400">{scanResult.error}</div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <p className="text-gray-400 text-sm">Client</p>
+                          <p className="font-medium">{scanResult.client?.prenom}</p>
+                        </div>
+                        <div>
+                          <p className="text-gray-400 text-sm">Type</p>
+                          <p className="font-medium">{scanResult.evenement?.tarif?.type}</p>
+                        </div>
+                        <div>
+                          <p className="text-gray-400 text-sm">Prix</p>
+                          <p className="font-medium">{scanResult.evenement?.tarif?.montant}</p>
+                        </div>
+                        <div>
+                          <p className="text-gray-400 text-sm">Statut</p>
+                          <span
+                            className={`px-2 py-1 rounded text-xs ${
+                              scanResult.etat === "utilisé"
+                                ? "bg-red-900 text-red-200"
+                                : "bg-green-900 text-green-200"
+                            }`}
+                          >
+                            {scanResult.etat}
+                          </span>
+                        </div>
+                      </div>
+                      {scanResult.etat !== "utilisé" && (
+                        <button
+                          onClick={handleValidateTicket}
+                          className="w-full bg-green-600 hover:bg-green-700 py-2 rounded font-medium"
+                        >
+                          ✅ Valider l'entrée
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
             </div>

@@ -12,36 +12,41 @@ use Illuminate\Support\Facades\Http;
 
 class PaymentController extends Controller
 {
-
+    // Liste des paiements pour l'administrateur connecté
     public function index(Request $request)
     {
-        $adminId = $request->query('administrateur_id'); // ID de l'utilisateur connecté
+        $adminId = $request->query('administrateur_id'); // ID de l'administrateur connecté
 
-        // On récupère tous les paiements, filtrés par admin si fourni
-        $payments = Payment::with([
-            'billet' => function ($q) {
-                $q->with(['evenement', 'client']);
-            }
-        ])
+        // Récupération des paiements filtrés par événements de l'admin
+        $payments = Payment::with(['billets.evenement', 'billets.client'])
             ->when($adminId, function ($q) use ($adminId) {
-                $q->whereHas('billet.evenement', function ($q2) use ($adminId) {
-                    $q2->where('administrateur_id', $adminId);
-                });
+                $q->whereHas(
+                    'billets.evenement',
+                    fn($query) =>
+                    $query->where('administrateur_id', $adminId)
+                );
             })
             ->get();
 
-        // Formatage pour le frontend
+        // Formatage des paiements pour le frontend
         $paymentsData = $payments->map(function ($payment) {
+            $total = $payment->billets->sum(fn($billet) => $billet->evenement->tarif->montant ?? 0);
+
             return [
                 'id' => $payment->id,
                 'type' => $payment->type,
-                'montant' => $payment->billet->evenement->tarif->montant ?? $payment->montant,
+                'client' => $payment->billets->first()->client->prenom ?? 'Client supprimé',
+                'montant_total' => $total,
+                'evenements' => $payment->billets
+                    ->map(fn($b) => [
+                        'id' => $b->evenement->id,
+                        'titre' => $b->evenement->titre,
+                    ])
+                    ->unique('id')
+                    ->values()
+                    ->toArray(),
                 'date_de_payment' => $payment->date_de_payment,
-                'reference' => $payment->billet->id,
-                'billet_qr' => $payment->billet->qr_code,
-                'evenement' => $payment->billet->evenement->titre ?? "Événement supprimé",
-                'evenement_id' => $payment->billet->evenement->id ?? null,
-                'client' => $payment->billet->client->prenom ?? "Client supprimé",
+                'statut' => $payment->statut,
             ];
         });
 
@@ -85,25 +90,52 @@ class PaymentController extends Controller
                 'client_id' => $user->id,
             ]);
 
-            $billets[] = $billet->load('evenement.tarif'); // ✅ ici on charge les relations billet par billet
+            $billets[] = $billet->load('evenement.tarif'); // Charger relations
         }
 
         // 💳 Création du paiement global
         $payment = \App\Models\Payment::create([
-            'billet_id' => $billets[0]->id,
             'evenement_id' => $evenement->id,
             'client_id' => $user->id,
             'montant' => $montantTotal,
             'type' => $request->methode,
             'date_de_payment' => now(),
-            'statut' => 'success',
+            'statut' => 'non payé',
         ]);
+
+        // 🔗 Associer chaque billet au paiement
+        foreach ($billets as $billet) {
+            $billet->payment_id = $payment->id;
+            $billet->save();
+        }
 
         return response()->json([
             'message' => 'Paiement réussi',
             'tickets' => $billets,
             'quantite' => $quantite,
             'montant_total' => $montantTotal,
+            'payment_id' => $payment->id,
         ], 201);
+    }
+    public function destroy($id)
+    {
+        $payment = \App\Models\Payment::find($id);
+
+        if (!$payment) {
+            return response()->json([
+                'message' => 'Paiement introuvable.'
+            ], 404);
+        }
+
+        // Supprimer les billets liés (si tu veux éviter les orphelins)
+        if ($payment->billets()->exists()) {
+            $payment->billets()->delete();
+        }
+
+        $payment->delete();
+
+        return response()->json([
+            'message' => 'Paiement supprimé avec succès.'
+        ], 200);
     }
 }

@@ -60,6 +60,7 @@ Route::apiResource('tarifs', TarifController::class);
 Route::get('/tarifs', [TarifController::class, 'index']);
 
 Route::get('/payments', [PaymentController::class, 'index']);
+Route::delete('/payments/{id}', [PaymentController::class, 'destroy']);
 
 // Récupérer tous les billets utilisés pour un admin donné
 Route::get('/billets/utilises/{adminId}', [BilletController::class, 'billetsUtilisesParAdmin']);
