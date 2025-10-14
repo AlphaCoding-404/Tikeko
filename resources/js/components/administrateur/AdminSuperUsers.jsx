@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useSuperUsers } from "../../hooks/useSuperUsers";
 
@@ -29,6 +29,10 @@ export default function AdminSuperUsers() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const usersPerPage = 10;
+
   const resetForm = () => {
     setFormData({
       nom: "",
@@ -43,8 +47,6 @@ export default function AdminSuperUsers() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Validation du téléphone
     const phoneRegex = /^(034|032|033|038)\d{7}$/;
     if (!phoneRegex.test(formData.telephone)) {
       alert(
@@ -53,7 +55,6 @@ export default function AdminSuperUsers() {
       return;
     }
 
-    // Validation mot de passe
     if (!editUser && formData.mdp !== formData.mdp_confirmation) {
       alert("Les mots de passe ne correspondent pas !");
       return;
@@ -119,6 +120,20 @@ export default function AdminSuperUsers() {
       });
   }, [superUsers, searchTerm, statusFilter]);
 
+  // Reset page on filter/search change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter]);
+
+  // Pagination slice
+  const paginatedUsers = useMemo(() => {
+    const startIndex = (currentPage - 1) * usersPerPage;
+    const endIndex = startIndex + usersPerPage;
+    return filteredUsers.slice(startIndex, endIndex);
+  }, [filteredUsers, currentPage]);
+
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+
   if (loading) return <p className="text-gray-300">Chargement...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
 
@@ -178,7 +193,7 @@ export default function AdminSuperUsers() {
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.map((user) => (
+              {paginatedUsers.map((user) => (
                 <tr key={user.id} className="border-b border-gray-800">
                   <td className="py-4 text-white">{user.nom}</td>
                   <td className="py-4 text-gray-300">{user.prenom}</td>
@@ -212,7 +227,7 @@ export default function AdminSuperUsers() {
                   </td>
                 </tr>
               ))}
-              {filteredUsers.length === 0 && (
+              {paginatedUsers.length === 0 && (
                 <tr>
                   <td colSpan="5" className="py-4 text-gray-400 text-center">
                     Aucun utilisateur trouvé.
@@ -222,9 +237,34 @@ export default function AdminSuperUsers() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        <div className="flex justify-between items-center mt-4">
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+            disabled={currentPage === 1}
+            className="px-3 py-1 bg-gray-700 text-white rounded disabled:opacity-50"
+          >
+            ← Précédent
+          </button>
+
+          <span className="text-gray-300">
+            Page {currentPage} / {totalPages}
+          </span>
+
+          <button
+            onClick={() =>
+              setCurrentPage((p) => Math.min(p + 1, totalPages))
+            }
+            disabled={currentPage === totalPages}
+            className="px-3 py-1 bg-gray-700 text-white rounded disabled:opacity-50"
+          >
+            Suivant →
+          </button>
+        </div>
       </div>
 
-      {/* Modal Ajout/Edition */}
+      {/* Modales Ajout/Edition, Vue et Suppression */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
@@ -284,7 +324,6 @@ export default function AdminSuperUsers() {
                 placeholder="Mot de passe"
                 value={formData.mdp}
                 onChange={(e) => setFormData({ ...formData, mdp: e.target.value })}
-                className="w-full p-2 rounded bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500"
               />
               <input
                 type="password"
@@ -293,7 +332,6 @@ export default function AdminSuperUsers() {
                 onChange={(e) =>
                   setFormData({ ...formData, mdp_confirmation: e.target.value })
                 }
-                className="w-full p-2 rounded bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500"
               />
 
               <select
@@ -331,7 +369,6 @@ export default function AdminSuperUsers() {
         </div>
       )}
 
-      {/* Modal Vue utilisateur */}
       {viewUser && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
@@ -364,7 +401,6 @@ export default function AdminSuperUsers() {
         </div>
       )}
 
-      {/* Modal suppression */}
       {deleteModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"

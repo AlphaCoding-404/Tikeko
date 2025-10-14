@@ -21,9 +21,9 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
-  const [recharge,setRecharge] = useState(true);
+  const [recharge, setRecharge] = useState(true);
   const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/";
-    // ===== DONNÉES DES ÉVÉNEMENTS =====
+  // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
   // ===== EFFETS (USE EFFECT) =====
@@ -54,7 +54,7 @@ export default function Home() {
     (activeCategory === "Tous" || event.categorie === activeCategory) &&
     event.titre.toLowerCase().includes(search.toLowerCase())
   );
- // Les trois premier évenement
+  // Les trois premier évenement
   const trendingEvents = evenements.slice(0, 3);
 
   // ===== CONFIGURATION DU SLIDER =====
@@ -170,7 +170,7 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                     <button
+                      <button
                         onClick={logout}
                         className="flex items-center space-x-2 text-gray-300 hover:text-white transition py-2"
                       >
@@ -375,7 +375,7 @@ export default function Home() {
                 >
                   Mes billets
                 </Link>
-                
+
               ) : (
                 <Link
                   to="/register"
@@ -411,11 +411,10 @@ export default function Home() {
               <motion.button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2.5 rounded-full text-sm md:text-base font-medium transition-all ${
-                  activeCategory === cat
+                className={`px-5 py-2.5 rounded-full text-sm md:text-base font-medium transition-all ${activeCategory === cat
                     ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
                     : "bg-gray-800 text-gray-300 hover:bg-gray-700"
-                }`}
+                  }`}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 initial={{ opacity: 0, y: 20 }}
@@ -428,7 +427,7 @@ export default function Home() {
           </div>
         </motion.section>
 
-{/* ===== CARROUSEL ÉVÉNEMENTS POPULAIRES ===== */}
+        {/* ===== CARROUSEL ÉVÉNEMENTS POPULAIRES ===== */}
         <motion.section
           className="mb-16"
           initial={{ opacity: 0, y: 20 }}
@@ -445,54 +444,59 @@ export default function Home() {
           </div>
 
           <Slider {...sliderSettings} className="mb-10">
+            {evenements
+              .filter(event => event.evaluation >= 4.8)
+              .slice(0, 4)
+              .map(event => (
+                <motion.div
+                  key={event.id}
+                  whileHover={{ scale: 1.03 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
+                  <Link
+                    to={`/event/${event.id}`}
+                    className="px-2 block focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-2xl"
+                  >
+                    <div className="relative rounded-2xl overflow-hidden shadow-2xl group">
+                      <img
+                        src={`${baseUrl}${event.photoEvenement}`}
+                        alt={event.titre}
+                        className="w-full h-60 md:h-72 object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
 
-            {evenements.slice(0, 4).map(event => (
-              <motion.div
-                key={event.id}
-                whileHover={{ scale: 1.03 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <Link to={`/event/${event.id}`} className="px-2 block focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-2xl">
-                  <div className="relative rounded-2xl overflow-hidden shadow-2xl group">
-                    <img
-                      src={`${baseUrl}${event.photoEvenement}`}
-                      alt={event.titre}
-                      className="w-full h-60 md:h-72 object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
-
-                    {/* Badge de popularité */}
-                    <div className="absolute top-4 left-4 bg-yellow-400 text-gray-900 text-xs px-2 py-1 rounded-full font-bold flex items-center">
-                      <Star className="w-3 h-3 mr-1 fill-current" /> POPULAIRE
-                    </div>
-
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <span className="bg-blue-600 text-xs px-3 py-1.5 rounded-full font-semibold tracking-wide shadow-md">
-                        {event.categorie}
-                      </span>
-                      <h3 className="font-bold text-xl text-white mt-2 leading-snug line-clamp-1">
-                        {event.titre}
-                      </h3>
-                      <div className="flex items-center mt-2 text-sm text-gray-300">
-                        <Calendar className="w-4 h-4 mr-1" />
-                        <span>{event.dateEvenement}</span>
-                        <Clock className="w-4 h-4 ml-3 mr-1" />
-                        <span>{event.heure}</span>
+                      {/* Badge de popularité */}
+                      <div className="absolute top-4 left-4 bg-yellow-400 text-gray-900 text-xs px-2 py-1 rounded-full font-bold flex items-center">
+                        <Star className="w-3 h-3 mr-1 fill-current" /> POPULAIRE
                       </div>
-                      <div className="flex justify-between items-center mt-3">
-                        <span className="bg-gray-900/70 text-white text-sm px-3 py-1.5 rounded-full font-medium">
-                           {event.tarif?.montant.toLocaleString()} MGA
+
+                      <div className="absolute bottom-4 left-4 right-4">
+                        <span className="bg-blue-600 text-xs px-3 py-1.5 rounded-full font-semibold tracking-wide shadow-md">
+                          {event.categorie}
                         </span>
-                        <span className="flex items-center text-sm text-white bg-gray-900/70 px-2 py-1 rounded-full">
-                          <Star className="w-4 h-4 mr-1 text-yellow-400 fill-current" />
-                          {event.evaluation}
-                        </span>
+                        <h3 className="font-bold text-xl text-white mt-2 leading-snug line-clamp-1">
+                          {event.titre}
+                        </h3>
+                        <div className="flex items-center mt-2 text-sm text-gray-300">
+                          <Calendar className="w-4 h-4 mr-1" />
+                          <span>{event.dateEvenement}</span>
+                          <Clock className="w-4 h-4 ml-3 mr-1" />
+                          <span>{event.heure}</span>
+                        </div>
+                        <div className="flex justify-between items-center mt-3">
+                          <span className="bg-gray-900/70 text-white text-sm px-3 py-1.5 rounded-full font-medium">
+                            {event.tarif?.montant.toLocaleString()} MGA
+                          </span>
+                          <span className="flex items-center text-sm text-white bg-gray-900/70 px-2 py-1 rounded-full">
+                            <Star className="w-4 h-4 mr-1 text-yellow-400 fill-current" />
+                            {event.evaluation}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+                  </Link>
+                </motion.div>
+              ))}
           </Slider>
         </motion.section>
 
@@ -590,7 +594,7 @@ export default function Home() {
                         className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                       <span className="absolute top-3 right-3 bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold shadow-md">
-                      {event.tarif?.montant.toLocaleString()} MGA
+                        {event.tarif?.montant.toLocaleString()} MGA
                       </span>
                       <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-gray-900 to-transparent"></div>
                     </div>

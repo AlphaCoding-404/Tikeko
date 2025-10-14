@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useEvenements } from "../../hooks/useAdminEvent";
 import ModalVoirEvenement from "./CrudEvenement/ModalVoirEvenement";
@@ -19,14 +19,14 @@ export default function AdminEvents() {
   const { user } = useContext(AuthContext);
 
   useEffect(() => {
-  api.get("/organisateurs-tous")
-    .then(res => setOrganisateurs(res.data))
-    .catch(err => console.error(err));
+    api.get("/organisateurs-tous")
+      .then(res => setOrganisateurs(res.data))
+      .catch(err => console.error(err));
 
-  api.get("/tarifs")
-    .then(res => setTarifs(res.data))
-    .catch(err => console.error(err));
-}, []);
+    api.get("/tarifs")
+      .then(res => setTarifs(res.data))
+      .catch(err => console.error(err));
+  }, []);
 
   const openModal = (type, event) => {
     setSelectedEvent(event);
@@ -109,8 +109,16 @@ export default function AdminEvents() {
                 <td className="py-4 text-white">{event.titre}</td>
                 <td className="py-4 text-gray-300">{event.dateEvenement}</td>
                 <td className="py-4 text-gray-300">{event.lieu}</td>
-                <td className="py-4 text-gray-300">
-                  {event.staff.map(s => `${s.nom} ${s.prenom}`).join(", ")}
+                <td
+                  className="py-4 text-gray-300"
+                  title={event.staff.map((s) => `${s.nom} ${s.prenom}`).join(", ")}
+                >
+                  {event.staff.length > 5
+                    ? `${event.staff
+                      .slice(0, 5)
+                      .map((s) => `${s.nom} ${s.prenom}`)
+                      .join(", ")} et ${event.staff.length - 5} autres`
+                    : event.staff.map((s) => `${s.nom} ${s.prenom}`).join(", ")}
                 </td>
                 <td className="py-4">
                   <span className={`px-2 py-1 rounded-full text-xs ${getStatusColor(event.etat)}`}>

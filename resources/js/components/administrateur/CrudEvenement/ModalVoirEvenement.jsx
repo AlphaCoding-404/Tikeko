@@ -1,7 +1,18 @@
 // src/components/admin/events/ModalVoirEvenement.jsx
 import React from "react";
+import { useState, useEffect} from "react";
+import api from "../../../AdminAxios";
 
 export default function ModalVoirEvenement({ event, onClose }) {
+  const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/"
+  const [organisateurs, setOrganisateurs] = useState([]);
+
+   useEffect(() => {
+  api.get("/organisateurs-tous")
+    .then(res => setOrganisateurs(res.data))
+    .catch(err => console.error(err));
+}, []);
+
   if (!event) return null;
 
   return (
@@ -75,9 +86,9 @@ export default function ModalVoirEvenement({ event, onClose }) {
             {/* Image et Vidéo */}
             <div>
               <label className="block text-gray-400 text-sm mb-1">Photo de l'événement</label>
-              {event.photoEvenement ? (
+              {`${baseUrl}${event.photoEvenement}` ? (
                 <img
-                  src={event.photoEvenement}
+                  src={`${baseUrl}${event.photoEvenement}`}
                   alt="Événement"
                   className="w-full h-40 object-cover rounded"
                 />
@@ -87,9 +98,9 @@ export default function ModalVoirEvenement({ event, onClose }) {
             </div>
             <div>
               <label className="block text-gray-400 text-sm mb-1">Vidéo de l'événement</label>
-              {event.videoEvenement ? (
+              {`${baseUrl}${event.videoEvenement}` ? (
                 <video
-                  src={event.videoEvenement}
+                  src={`${baseUrl}${event.videoEvenement}`}
                   controls
                   className="w-full h-40 object-cover rounded"
                 />
@@ -123,7 +134,7 @@ export default function ModalVoirEvenement({ event, onClose }) {
               <label className="block text-gray-400 text-sm">Organisateur</label>
               <input
                 type="text"
-                value={event.organisateur?.nom || ""}
+                value={event.staff.map(s => `${s.nom} ${s.prenom}`).join(", ")}
                 readOnly
                 className="w-full p-2 rounded bg-gray-800 text-white"
               />
@@ -132,7 +143,7 @@ export default function ModalVoirEvenement({ event, onClose }) {
               <label className="block text-gray-400 text-sm">Tarif</label>
               <input
                 type="text"
-                value={event.tarif?.montant ? `${event.tarif.montant} MGA` : ""}
+                value={event.tarif?.montant ? `${Number(event.tarif.montant).toLocaleString()} MGA` : ""}
                 readOnly
                 className="w-full p-2 rounded bg-gray-800 text-white"
               />

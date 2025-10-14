@@ -49,7 +49,7 @@ export default function OrganisateurDashboard() {
     audio.play().catch(() => {});
   };
 
-  // --- Scan manuel (identique à ton ancien code) ---
+  // --- Scan manuel ---
   const handleScanManual = () => {
     if (!ticketData.trim()) {
       alert("Veuillez entrer un code de ticket");
@@ -121,7 +121,11 @@ export default function OrganisateurDashboard() {
             <button
               key={tab.id}
               className={`flex items-center gap-2 px-4 py-2 font-medium transition-all duration-200
-                ${activeTab === tab.id ? "border-b-2 border-blue-500 text-blue-400" : "text-gray-400 hover:text-gray-200"}`}
+                ${
+                  activeTab === tab.id
+                    ? "border-b-2 border-blue-500 text-blue-400"
+                    : "text-gray-400 hover:text-gray-200"
+                }`}
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.icon} {tab.label}
@@ -142,7 +146,9 @@ export default function OrganisateurDashboard() {
                   className="w-full p-2 rounded bg-gray-800 border border-gray-700"
                   value={selectedEvent?.id || ""}
                   onChange={(e) =>
-                    setSelectedEvent(events.find((ev) => ev.id === parseInt(e.target.value)))
+                    setSelectedEvent(
+                      events.find((ev) => ev.id === parseInt(e.target.value))
+                    )
                   }
                 >
                   {events.map((event) => (
@@ -172,7 +178,7 @@ export default function OrganisateurDashboard() {
                 {scanning ? "⏳ Scan en cours..." : "Scanner le ticket"}
               </button>
 
-              {/* Scan caméra moderne */}
+              {/* Scan caméra */}
               <div className="mt-4">
                 {!cameraActive ? (
                   <button
@@ -194,12 +200,16 @@ export default function OrganisateurDashboard() {
                           setModalMessage("❌ Ticket non reconnu ou invalide");
                         } else if (foundTicket.etat === "utilisé") {
                           playError();
-                          setModalMessage(`❌ Ticket ${foundTicket.qr_code} déjà utilisé`);
+                          setModalMessage(
+                            `❌ Ticket ${foundTicket.qr_code} déjà utilisé`
+                          );
                         } else {
                           try {
                             await validateTicket(foundTicket.qr_code);
                             playBeep();
-                            setModalMessage(`✅ Ticket ${foundTicket.qr_code} validé avec succès !`);
+                            setModalMessage(
+                              `✅ Ticket ${foundTicket.qr_code} validé avec succès !`
+                            );
                           } catch (err) {
                             console.error("Erreur validation ticket:", err);
                             playError();
@@ -207,11 +217,16 @@ export default function OrganisateurDashboard() {
                           }
                         }
 
+                        // ✅ Ferme proprement la caméra après affichage de la modale
                         setShowModal(true);
-                        setTimeout(() => setShowModal(false), 3000);
-                        setCameraActive(false);
+                        setTimeout(() => {
+                          setShowModal(false);
+                          setCameraActive(false);
+                        }, 3000);
                       }}
-                      onScanError={(err) => console.warn("Erreur de scan :", err)}
+                      onScanError={(err) =>
+                        console.warn("Erreur de scan :", err)
+                      }
                     />
                     <button
                       onClick={() => setCameraActive(false)}
@@ -223,10 +238,12 @@ export default function OrganisateurDashboard() {
                 )}
               </div>
 
-              {/* Résultat scan manuel (ancien style complet) */}
+              {/* Résultat scan manuel */}
               {scanResult && (
                 <div className="bg-gray-900 p-4 rounded-lg shadow-md mt-4 transition-all duration-200">
-                  <h3 className="text-lg font-semibold mb-2">Résultat du scan manuel</h3>
+                  <h3 className="text-lg font-semibold mb-2">
+                    Résultat du scan manuel
+                  </h3>
                   {scanResult.error ? (
                     <div className="text-red-400">{scanResult.error}</div>
                   ) : (
@@ -234,15 +251,21 @@ export default function OrganisateurDashboard() {
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
                           <p className="text-gray-400 text-sm">Client</p>
-                          <p className="font-medium">{scanResult.client?.prenom}</p>
+                          <p className="font-medium">
+                            {scanResult.client?.prenom}
+                          </p>
                         </div>
                         <div>
                           <p className="text-gray-400 text-sm">Type</p>
-                          <p className="font-medium">{scanResult.evenement?.tarif?.type}</p>
+                          <p className="font-medium">
+                            {scanResult.evenement?.tarif?.type}
+                          </p>
                         </div>
                         <div>
                           <p className="text-gray-400 text-sm">Prix</p>
-                          <p className="font-medium">{scanResult.evenement?.tarif?.montant}</p>
+                          <p className="font-medium">
+                            {scanResult.evenement?.tarif?.montant}
+                          </p>
                         </div>
                         <div>
                           <p className="text-gray-400 text-sm">Statut</p>
@@ -273,7 +296,7 @@ export default function OrganisateurDashboard() {
           </div>
         )}
 
-        {/* --- Modale réussite scan caméra --- */}
+        {/* --- Modale --- */}
         {showModal && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
             <div className="bg-gray-900 p-6 rounded-lg shadow-lg w-80 text-center">
@@ -289,9 +312,14 @@ export default function OrganisateurDashboard() {
             <h2 className="text-lg font-semibold mb-4">🎉 Mes événements</h2>
             <div className="grid gap-4 md:grid-cols-2">
               {events.map((event) => (
-                <div key={event.id} className="bg-gray-900 p-4 rounded-lg shadow hover:scale-[1.02] transition">
+                <div
+                  key={event.id}
+                  className="bg-gray-900 p-4 rounded-lg shadow hover:scale-[1.02] transition"
+                >
                   <h3 className="font-semibold text-lg mb-2">{event.titre}</h3>
-                  <p className="text-gray-400 mb-1">{event.dateEvenement} à {event.heure}</p>
+                  <p className="text-gray-400 mb-1">
+                    {event.dateEvenement} à {event.heure}
+                  </p>
                   <p className="text-gray-400 mb-3">{event.lieu}</p>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="bg-gray-800 p-2 rounded">
@@ -301,13 +329,24 @@ export default function OrganisateurDashboard() {
                     <div className="bg-gray-800 p-2 rounded">
                       <p className="text-sm text-gray-400">Scannés</p>
                       <p className="font-bold text-green-400">
-                        {billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length}
+                        {
+                          billets.filter(
+                            (t) =>
+                              t.evenement_id === event.id &&
+                              t.etat === "utilisé"
+                          ).length
+                        }
                       </p>
                     </div>
                     <div className="bg-gray-800 p-2 rounded">
                       <p className="text-sm text-gray-400">Restants</p>
                       <p className="font-bold">
-                        {event.nombre_de_place - billets.filter(t => t.evenement_id === event.id && t.etat === "utilisé").length}
+                        {event.nombre_de_place -
+                          billets.filter(
+                            (t) =>
+                              t.evenement_id === event.id &&
+                              t.etat === "utilisé"
+                          ).length}
                       </p>
                     </div>
                   </div>
@@ -320,15 +359,21 @@ export default function OrganisateurDashboard() {
         {/* --- Billets --- */}
         {activeTab === "billets" && (
           <div>
-            <h2 className="text-lg font-semibold mb-4">🎟️ Billets à scanner</h2>
+            <h2 className="text-lg font-semibold mb-4">
+              🎟️ Billets à scanner
+            </h2>
             <div className="mb-4">
               <label className="block text-sm mb-2">Filtrer par événement</label>
               <select
                 className="w-full p-2 rounded bg-gray-800 border border-gray-700"
                 value={selectedEvent?.id || ""}
-                onChange={e => setSelectedEvent(events.find(ev => ev.id === parseInt(e.target.value)))}
+                onChange={(e) =>
+                  setSelectedEvent(
+                    events.find((ev) => ev.id === parseInt(e.target.value))
+                  )
+                }
               >
-                {events.map(event => (
+                {events.map((event) => (
                   <option key={event.id} value={event.id}>
                     {event.titre} - {event.dateEvenement}
                   </option>
@@ -349,17 +394,24 @@ export default function OrganisateurDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredTickets.map(ticket => (
-                        <tr key={ticket.id} className="border-b border-gray-800 hover:bg-gray-800/50">
+                      {filteredTickets.map((ticket) => (
+                        <tr
+                          key={ticket.id}
+                          className="border-b border-gray-800 hover:bg-gray-800/50"
+                        >
                           <td className="p-3">{ticket.qr_code}</td>
                           <td className="p-3">{ticket.client?.prenom}</td>
-                          <td className="p-3">{ticket.evenement?.tarif?.type}</td>
                           <td className="p-3">
-                            <span className={`px-2 py-1 rounded text-xs ${
-                              ticket.etat === "utilisé"
-                                ? "bg-red-900 text-red-200"
-                                : "bg-green-900 text-green-200"
-                            }`}>
+                            {ticket.evenement?.tarif?.type}
+                          </td>
+                          <td className="p-3">
+                            <span
+                              className={`px-2 py-1 rounded text-xs ${
+                                ticket.etat === "utilisé"
+                                  ? "bg-red-900 text-red-200"
+                                  : "bg-green-900 text-green-200"
+                              }`}
+                            >
                               {ticket.etat}
                             </span>
                           </td>
@@ -369,7 +421,9 @@ export default function OrganisateurDashboard() {
                   </table>
                 </div>
               ) : (
-                <p className="text-gray-400">Aucun billet pour cet événement.</p>
+                <p className="text-gray-400">
+                  Aucun billet pour cet événement.
+                </p>
               )
             ) : (
               <p className="text-gray-400">Veuillez sélectionner un événement.</p>
