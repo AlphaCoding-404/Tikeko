@@ -18,10 +18,10 @@ class BilletFactory extends Factory
     {
         return [
             'qr_code' => $this->faker->uuid(), // identifiant unique simulant un QR code
-            'etat' => $this->faker->randomElement(['valide', 'utilisé', 'annulé']),
-            'nombre_de_personne' => $this->faker->numberBetween(1), // nombre de personnes par billet
+            'etat' => $this->faker->randomElement(['utilisé', 'non utilisé']),
             'evenement_id' => \App\Models\Evenement::factory(), // lié à un evenement
             'client_id' => \App\Models\Utilisateur::factory(), 
+            'payment_id' => \App\Models\Payment::factory(), // lié à un paiement
         ];
     }
 }

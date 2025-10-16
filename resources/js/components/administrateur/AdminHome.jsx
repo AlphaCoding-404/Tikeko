@@ -90,16 +90,18 @@ export default function AdminDashboard() {
       });
     });
 
-    // Événements créés
-    evenements.slice(-10).forEach(e => {
-      recent.push({
-        id: `event-${e.id}`,
-        type: 'event_creation',
-        user: user?.nom || 'Admin',
-        event: e.titre,
-        date: e.created_at
-      });
-    });
+  // Événements créés
+evenements.slice(-10).forEach(e => {
+  recent.push({
+    id: `event-${e.id}`,
+    type: 'event_creation',
+    user: e.administrateur
+      ? `${e.administrateur.prenom} ${e.administrateur.nom}`
+      : `Admin #${e.administrateur_id.nom}`, // fallback si la relation n'est pas chargée
+    event: e.titre,
+    date: e.created_at
+  });
+});
 
     recent.sort((a, b) => new Date(b.date) - new Date(a.date));
     setRecentActivities(recent.slice(0, 10));

@@ -4,6 +4,7 @@ import { MapPin, Calendar, Tag, Search, X, Home as HomeIcon, Ticket, User, Star,
 import { motion, AnimatePresence } from "framer-motion";
 import { AuthContext } from "../../context/AuthContext";
 import useEventDetails from "../../hooks/useEventDetails";
+import useTickets from "../../hooks/useTickets";
 
 export default function EventDetails() {
   const { id } = useParams();
@@ -15,7 +16,12 @@ export default function EventDetails() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
+  const { tickets } = useTickets();
   const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/";
+
+  // Vérifier le nombre de tickets liés à cet événement
+  const eventTickets = tickets?.filter((t) => t.evenement_id === Number(id)) || [];
+  const placesLimiteAtteinte = eventTickets.length >= evenement?.nombre_de_place;
 
   // Détection du défilement pour le header
   useEffect(() => {
@@ -55,9 +61,8 @@ export default function EventDetails() {
     <div className="min-h-screen bg-gray-950 text-gray-200 font-sans">
       {/* Header fixe avec effet de flou au défilement */}
       <motion.header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? "bg-gray-900/90 backdrop-blur-md py-2 shadow-xl" : "bg-gray-900/80 backdrop-blur-sm py-4"
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-gray-900/90 backdrop-blur-md py-2 shadow-xl" : "bg-gray-900/80 backdrop-blur-sm py-4"
+          }`}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6 }}
@@ -294,13 +299,20 @@ export default function EventDetails() {
                     <span className="text-gray-400">Type</span>
                     <span className="font-medium">{evenement?.tarif?.type}</span>
                   </div>
-
                   <div className="pt-4 border-t border-gray-800">
                     <button
-                      onClick={handleReserve}
-                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white py-3 rounded-xl font-semibold shadow-lg transition transform hover:scale-[1.02]"
+                      onClick={!placesLimiteAtteinte ? handleReserve : null}
+                      disabled={placesLimiteAtteinte}
+                      className={`w-full py-3 rounded-xl font-semibold shadow-lg transition transform hover:scale-[1.02] ${placesLimiteAtteinte
+                          ? "bg-gray-600 cursor-not-allowed text-gray-300"
+                          : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white"
+                        }`}
                     >
-                      {user ? "Réserver maintenant" : "Se connecter pour réserver"}
+                      {!user
+                        ? "Se connecter pour réserver"
+                        : placesLimiteAtteinte
+                          ? "Limite de place atteinte"
+                          : "Réserver maintenant"}
                     </button>
                   </div>
                 </div>

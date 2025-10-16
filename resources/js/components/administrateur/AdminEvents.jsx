@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Calendar, Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useEvenements } from "../../hooks/useAdminEvent";
 import ModalVoirEvenement from "./CrudEvenement/ModalVoirEvenement";
@@ -6,18 +6,21 @@ import ModalEditEvenement from "./CrudEvenement/ModalEditEvenement";
 import ModalDeleteEvenement from "./CrudEvenement/ModalDeleteEvenement";
 import ModalAddEvenement from "./CrudEvenement/ModalAddEvenement";
 import { AuthContext } from "../../context/AuthContext";
-import { useContext } from "react";
 import api from "../../AdminAxios";
 
 export default function AdminEvents() {
   const { evenements, loading, addEvenement, updateEvenement, deleteEvenement } = useEvenements();
+  const { user } = useContext(AuthContext);
+
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [modalType, setModalType] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [organisateurs, setOrganisateurs] = useState([]);
   const [tarifs, setTarifs] = useState([]);
-  const { user } = useContext(AuthContext);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
+  // Récupération des organisateurs et tarifs
   useEffect(() => {
     api.get("/organisateurs-tous")
       .then(res => setOrganisateurs(res.data))
@@ -75,6 +78,10 @@ export default function AdminEvents() {
 
   if (loading) return <p className="text-gray-400">Chargement...</p>;
 
+  // Pagination
+  const totalPages = Math.ceil(evenements.length / itemsPerPage);
+  const paginatedEvents = evenements.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -91,26 +98,26 @@ export default function AdminEvents() {
 
       {/* Tableau des événements */}
       <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800 overflow-auto">
-        <table className="w-full text-left">
+        <table className="w-full text-left table-fixed border-collapse">
           <thead>
             <tr className="border-b border-gray-700">
-              <th className="pb-3 text-gray-400">Événement</th>
-              <th className="pb-3 text-gray-400">Date</th>
-              <th className="pb-3 text-gray-400">Lieu</th>
-              <th className="pb-3 text-gray-400">Staff</th>
-              <th className="pb-3 text-gray-400">Statut</th>
-              <th className="pb-3 text-gray-400">Places</th>
-              <th className="pb-3 text-gray-400">Actions</th>
+              <th className="pb-3 text-gray-400 w-1/6">Événement</th>
+              <th className="pb-3 text-gray-400 w-1/12">Date</th>
+              <th className="pb-3 text-gray-400 w-1/12">Lieu</th>
+              <th className="pb-3 text-gray-400 w-2/6">Staff</th>
+              <th className="pb-3 text-gray-400 w-1/12">Statut</th>
+              <th className="pb-3 text-gray-400 w-1/12">Places</th>
+              <th className="pb-3 text-gray-400 w-1/12">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {evenements.map((event) => (
+            {paginatedEvents.map((event) => (
               <tr key={event.id} className="border-b border-gray-800">
-                <td className="py-4 text-white">{event.titre}</td>
+                <td className="py-4 text-white truncate">{event.titre}</td>
                 <td className="py-4 text-gray-300">{event.dateEvenement}</td>
                 <td className="py-4 text-gray-300">{event.lieu}</td>
                 <td
-                  className="py-4 text-gray-300"
+                  className="py-4 text-gray-300 truncate"
                   title={event.staff.map((s) => `${s.nom} ${s.prenom}`).join(", ")}
                 >
                   {event.staff.length > 5
@@ -141,6 +148,25 @@ export default function AdminEvents() {
             ))}
           </tbody>
         </table>
+
+        {/* Pagination */}
+        <div className="flex justify-end items-center space-x-2 mt-4">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(currentPage - 1)}
+            className="px-3 py-1 bg-gray-800 rounded hover:bg-gray-700 disabled:opacity-50"
+          >
+            Précédent
+          </button>
+          <span className="text-gray-400">{currentPage} / {totalPages}</span>
+          <button
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(currentPage + 1)}
+            className="px-3 py-1 bg-gray-800 rounded hover:bg-gray-700 disabled:opacity-50"
+          >
+            Suivant
+          </button>
+        </div>
       </div>
 
       {/* Modales */}

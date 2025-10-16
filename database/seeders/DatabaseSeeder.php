@@ -24,7 +24,8 @@ class DatabaseSeeder extends Seeder
             TarifSeeder::class,
             EvenementSeeder::class,
             BilletSeeder::class,
-            PaymentSeeder::class
+            PaymentSeeder::class,
+            UtilisateurEvenementSeeder::class,
         ]);
     }
 }

@@ -17,9 +17,9 @@ class PaymentFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => $this->faker->randomElement(['carte_visa', 'airtel', 'telma', 'orange']),
+            'type' => $this->faker->randomElement(['carte_visa', 'airtel', 'telma', 'orange','sur place']),
             'date_de_payment' => $this->faker->dateTimeBetween('-1 month', 'now'),
-            'billet_id' => \App\Models\Billet::factory(), // lié à un billet
+            'statut' => $this->faker->randomElement(['payé', 'non payé']),
         ];
     }
 }

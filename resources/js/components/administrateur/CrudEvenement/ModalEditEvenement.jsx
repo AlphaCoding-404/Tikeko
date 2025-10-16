@@ -115,6 +115,17 @@ export default function ModalEditEvenement({ event, onClose, onSave, organisateu
             <input type="file" name="videoEvenement" onChange={handleChange} className="w-full p-2 rounded bg-gray-800 text-white" />
           </div>
 
+          {user?.statut === "super_administrateur" && (
+            <input
+              name="evaluation"
+              placeholder="Évaluation (ex: 4.5)"
+              value={formData.evaluation}
+              onChange={handleChange}
+              className="col-span-2 p-2 rounded bg-gray-800 text-white mt-2"
+            />
+          )}
+          <input type="number" name="nombre_de_place" placeholder="Nombre de places" value={formData.nombre_de_place} onChange={handleChange} min={1} required className="col-span-2 p-2 rounded bg-gray-800 text-white" />
+
           {/* Staff multi-select */}
           <label className="col-span-2 text-white mt-4">Organisateurs :</label>
           <Select

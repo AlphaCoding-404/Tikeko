@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class BilletController extends Controller
 {
+    //AFFICHAGE DES BILLETS D'UN CLIENT AVEC LES EVENEMENTS ET TARIFS
     public function index(Request $request)
     {
         $user = $request->user();
@@ -25,7 +26,7 @@ class BilletController extends Controller
         // Retourne un tableau vide si aucun billet
         return response()->json($tickets ?? []);
     }
-
+    //AFFICHAGE D'UN BILLET D'UN CLIENT AVEC LES EVENEMENTS ET TARIFS COTE ORGANISATEURS
     public function show(Request $request, $id)
     {
         $user = $request->user();

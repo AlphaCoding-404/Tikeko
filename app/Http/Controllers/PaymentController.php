@@ -85,7 +85,6 @@ class PaymentController extends Controller
             $billet = \App\Models\Billet::create([
                 'qr_code' => $qrCode,
                 'etat' => 'non utilisé',
-                'nombre_de_personne' => 1,
                 'evenement_id' => $evenement->id,
                 'client_id' => $user->id,
             ]);

@@ -324,6 +324,8 @@ export default function AdminSuperUsers() {
                 placeholder="Mot de passe"
                 value={formData.mdp}
                 onChange={(e) => setFormData({ ...formData, mdp: e.target.value })}
+                className="w-full p-2 rounded bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500"
+                maxLength={10}
               />
               <input
                 type="password"
@@ -332,6 +334,8 @@ export default function AdminSuperUsers() {
                 onChange={(e) =>
                   setFormData({ ...formData, mdp_confirmation: e.target.value })
                 }
+                className="w-full p-2 rounded bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500"
+                maxLength={10}
               />
 
               <select

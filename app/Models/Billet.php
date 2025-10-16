@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Billet extends Model
 {
     use HasFactory;
-     protected $fillable = ['qr_code','etat','nombre_de_personne','evenement_id','client_id','payment_id'];
+     protected $fillable = ['qr_code','etat','evenement_id','client_id','payment_id'];
     public function evenement()
     {
         return $this->belongsTo(Evenement::class, 'evenement_id');
