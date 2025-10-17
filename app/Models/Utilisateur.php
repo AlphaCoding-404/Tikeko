@@ -11,7 +11,7 @@ class Utilisateur extends Model
 {
     use HasApiTokens, Notifiable, HasFactory;// note pour le token necéssaire
     protected $table = 'utilisateurs';
-    protected $fillable = ['nom','prenom','telephone','statut','mdp'];
+    protected $fillable = ['nom','prenom','email','telephone','statut','mdp'];
 
     protected $hidden = ['mdp']; //note pour le token necéssaire
    

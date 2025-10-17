@@ -13,6 +13,7 @@ use App\Http\Controllers\UtilisateurSuperAdminController;
 use App\Http\Controllers\EvenementSuperAdminController;
 
 
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -23,6 +24,7 @@ use App\Http\Controllers\EvenementSuperAdminController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
+
 
 Route::post('/register', [InscriptionController::class, 'store']);
 Route::post('/login', [InscriptionController::class, 'login']);

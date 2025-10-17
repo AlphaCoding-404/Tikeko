@@ -13,6 +13,8 @@ import Tickets from "./components/client/Tickets";
 import Payment from "./components/client/Payment";
 import OrganisateurDashboard from "./components/organisateur/OrgHome"
 import AdminDashboard from "./components/administrateur/AdminHome"
+import ForgotPassword from "./components/client/ForgotPassword";
+import ResetPassword from "./components/client/ResetPassword";
 
 
 import "slick-carousel/slick/slick.css";
@@ -27,6 +29,8 @@ function App() {
           <Route path="/"element={<Home />}/>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Routes protégées */}
           <Route path="/event/:id" element={<EventDetails />} />
@@ -64,7 +68,7 @@ function App() {
           />
 
           {/* Route inconnue → redirection */}
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" />} /> 
         </Routes>
       </Router>
     </AuthProvider>

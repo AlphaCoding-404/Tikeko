@@ -6,6 +6,7 @@ import useAuth from "../../hooks/useAuth";
 export default function Register() {
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
+  const [email, setEmail] = useState("");
   const [telephone, setTelephone] = useState("");
   const [mdp, setMdp] = useState("");
   const [mdpConfirmation, setMdpConfirmation] = useState("");
@@ -40,7 +41,7 @@ export default function Register() {
     e.preventDefault();
     if (!validateForm()) return;
 
-    const data = { nom, prenom, telephone, mdp, mdp_confirmation: mdpConfirmation };
+    const data = { nom, prenom, email, telephone, mdp, mdp_confirmation: mdpConfirmation };
     const res = await register(data);
 
     if (res) {
@@ -88,6 +89,19 @@ export default function Register() {
             />
             {clientErrors.prenom && <p className="text-red-400 text-sm mt-1">{clientErrors.prenom}</p>}
             {errors.prenom && <p className="text-red-400 text-sm mt-1">{errors.prenom}</p>}
+          </div>
+
+          {/* email */}
+          <div>
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 focus:border-blue-500"
+            />
+            {clientErrors.email && <p className="text-red-400 text-sm mt-1">{clientErrors.email}</p>}
+            {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
           </div>
 
           {/* Téléphone */}

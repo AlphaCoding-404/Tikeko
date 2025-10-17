@@ -14,6 +14,7 @@ class InscriptionController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:utilisateurs,email',
             'telephone' => 'required|string|min:10|unique:utilisateurs,telephone',
             'mdp' => 'required|string|min:6|confirmed', // attend mdp + mdp_confirmation
         ]);
@@ -22,6 +23,7 @@ class InscriptionController extends Controller
             'nom' => $validated['nom'],
             'prenom' => $validated['prenom'],
             'telephone' => $validated['telephone'],
+            'email' => $validated['email'],
             'mdp' => Hash::make($validated['mdp']),
             'statut' => 'client', // forcé
         ]);
