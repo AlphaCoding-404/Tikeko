@@ -57,6 +57,7 @@ class UtilisateurController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
+            'email' => 'nullable|string|email|max:255|unique:utilisateurs,email',
             'telephone' => 'required|string|min:10|unique:utilisateurs,telephone',
             'mdp' => 'required|string|min:6|confirmed', // attend mdp + mdp_confirmation
         ]);
@@ -64,6 +65,7 @@ class UtilisateurController extends Controller
         $user = Utilisateur::create([
             'nom' => $validated['nom'],
             'prenom' => $validated['prenom'],
+            'email'=> $validated['email'],
             'telephone' => $validated['telephone'],
             'mdp' => Hash::make($validated['mdp']),
             'statut' => 'organisateur', // forcé

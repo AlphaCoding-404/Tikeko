@@ -31,6 +31,7 @@ class UtilisateurSuperAdminController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
+            'email' => 'nullable|string|email|max:255|unique:utilisateurs,email',
             'telephone' => 'required|string|min:10|unique:utilisateurs,telephone',
             'statut' => 'nullable|string|max:50',
             'mdp' => 'required|string|min:6|confirmed', // mdp + mdp_confirmation

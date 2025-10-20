@@ -4,6 +4,7 @@ export default function ModalAddUser({ onClose, onAdd }) {
   const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
+    email: "",
     telephone: "",
     mdp: "",
     mdp_confirmation: "",
@@ -78,6 +79,15 @@ export default function ModalAddUser({ onClose, onAdd }) {
             name="prenom"
             placeholder="Prénom"
             value={formData.prenom}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
+            required
+          />
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={formData.email}
             onChange={handleChange}
             className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:border-blue-500"
             required

@@ -197,15 +197,6 @@ export default function EventDetails() {
                   {evenement?.categorie}
                 </span>
               </div>
-
-              <div className="flex space-x-2">
-                <button onClick={toggleFavorite} className="p-2 rounded-full bg-gray-900/70 hover:bg-gray-800 transition">
-                  <Heart className={`w-5 h-5 ${isFavorite ? "text-red-500 fill-current" : "text-white"}`} />
-                </button>
-                <button className="p-2 rounded-full bg-gray-900/70 hover:bg-gray-800 transition">
-                  <Share className="w-5 h-5 text-white" />
-                </button>
-              </div>
             </div>
           </div>
         </motion.div>
@@ -255,7 +246,7 @@ export default function EventDetails() {
                 <h2 className="text-xl font-bold mb-4">Médias</h2>
                 <div className="rounded-2xl overflow-hidden shadow-xl">
                   <video controls className="w-full rounded-2xl border border-gray-800">
-                    <source src={evenement?.videoEvenement} type="video/mp4" />
+                    <source src={evenement?.videoEvenement ? `${baseUrl}${evenement.videoEvenement}` : "/placeholder.mp4"} type="video/mp4" />
                     Votre navigateur ne supporte pas la lecture vidéo.
                   </video>
                 </div>
@@ -281,7 +272,7 @@ export default function EventDetails() {
                 <div className="flex justify-between items-center mb-6">
                   <div className="flex items-center space-x-2">
                     <Tag className="w-5 h-5 text-yellow-400" />
-                    <p className="font-bold text-xl">{evenement?.tarif?.montant}</p>
+                    <p className="font-bold text-xl">{evenement.tarif?.montant ? `${Number(evenement.tarif.montant).toLocaleString()} MGA` : ""}</p>
                   </div>
                   <div className="flex items-center space-x-1 bg-gray-800 px-2 py-1 rounded-full">
                     <Star className="w-4 h-4 text-yellow-400 fill-current" />

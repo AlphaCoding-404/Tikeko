@@ -16,7 +16,7 @@ export default function ModalAddEvenement({ onClose, onAdd, organisateurs, tarif
     longDescription: "",
     photoEvenement: null,
     videoEvenement: null,
-    evaluation: "",
+    evaluation: "0",
     nombre_de_place: 1,
     etat: "en approbation", // valeur par défaut pour les utilisateurs normaux
     tarif_id: "",

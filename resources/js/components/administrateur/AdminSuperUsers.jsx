@@ -20,6 +20,7 @@ export default function AdminSuperUsers() {
   const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
+    email: "",
     telephone: "",
     mdp: "",
     mdp_confirmation: "",
@@ -37,6 +38,7 @@ export default function AdminSuperUsers() {
     setFormData({
       nom: "",
       prenom: "",
+      email: "",
       telephone: "",
       mdp: "",
       mdp_confirmation: "",
@@ -304,6 +306,14 @@ export default function AdminSuperUsers() {
                 placeholder="Prénom"
                 value={formData.prenom}
                 onChange={(e) => setFormData({ ...formData, prenom: e.target.value })}
+                className="w-full p-2 rounded bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="w-full p-2 rounded bg-gray-800 border border-gray-700 text-white focus:ring-2 focus:ring-blue-500"
                 required
               />
