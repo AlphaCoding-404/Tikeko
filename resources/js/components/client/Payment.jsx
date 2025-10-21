@@ -201,7 +201,7 @@ export default function Payment() {
               Traitement en cours...
             </div>
           ) : (
-            `Payer ${total.toLocaleString("fr-FR")} Ar`
+            `Payer ${total.toLocaleString("fr-FR")} MGA`
           )}
         </motion.button>
 

@@ -70,6 +70,7 @@ export default function AdminPayments() {
     }
   };
 
+
   const formatCurrency = (amount) =>
     Number(amount).toLocaleString("fr-FR") + " MGA";
 
@@ -132,6 +133,7 @@ export default function AdminPayments() {
               <th className="pb-3 text-gray-400">Événements</th>
               <th className="pb-3 text-gray-400">Date de Paiement</th>
               <th className="pb-3 text-gray-400">Client</th>
+              <th className="pb-3 text-gray-400">Reste</th>
               <th className="pb-3 text-gray-400">Montant Total</th>
               <th className="pb-3 text-gray-400">Statut</th>
               <th className="pb-3 text-gray-400 text-center">Action</th>
@@ -158,6 +160,7 @@ export default function AdminPayments() {
                     {new Date(p.date_de_payment).toLocaleDateString()}
                   </td>
                   <td className="py-4 text-gray-300">{p.client}</td>
+                  <td className="py-4 text-gray-300">{formatCurrency(p.reste)}</td>
                   <td className="py-4 text-gray-300">
                     {formatCurrency(p.montant_total)}
                   </td>
@@ -176,7 +179,7 @@ export default function AdminPayments() {
           </tbody>
           <tfoot>
             <tr className="border-t border-gray-700">
-              <td colSpan="4" className="py-4 text-right text-white font-bold">
+              <td colSpan="5" className="py-4 text-right text-white font-bold">
                 Total :
               </td>
               <td className="py-4 text-gray-300 font-bold">

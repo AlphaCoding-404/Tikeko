@@ -32,6 +32,7 @@ export default function usePayment() {
         tickets: res.data.tickets,
         quantite: res.data.quantite,
         montant_total: res.data.montant_total,
+        reste: res.data.reste, // ✅ ajout du reste
         message: res.data.message,
       };
     } catch (err) {

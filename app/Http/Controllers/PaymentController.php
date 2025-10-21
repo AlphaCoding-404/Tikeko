@@ -13,45 +13,45 @@ use Illuminate\Support\Facades\Http;
 class PaymentController extends Controller
 {
     // Liste des paiements pour l'administrateur connecté
-    public function index(Request $request)
-    {
-        $adminId = $request->query('administrateur_id'); // ID de l'administrateur connecté
+   public function index(Request $request)
+{
+    $adminId = $request->query('administrateur_id');
 
-        // Récupération des paiements filtrés par événements de l'admin
-        $payments = Payment::with(['billets.evenement', 'billets.client'])
-            ->when($adminId, function ($q) use ($adminId) {
-                $q->whereHas(
-                    'billets.evenement',
-                    fn($query) =>
-                    $query->where('administrateur_id', $adminId)
-                );
-            })
-            ->get();
+    // Récupération des paiements avec billets, clients et tarif des événements
+    $payments = Payment::with(['billets.evenement.tarif', 'billets.client'])
+        ->when($adminId, fn($q) => $q->whereHas('billets.evenement', fn($query) => $query->where('administrateur_id', $adminId)))
+        ->get();
 
-        // Formatage des paiements pour le frontend
-        $paymentsData = $payments->map(function ($payment) {
-            $total = $payment->billets->sum(fn($billet) => $billet->evenement->tarif->montant ?? 0);
+    $paymentsData = $payments->map(function ($payment) {
+        // Montant total du paiement
+        $total = $payment->billets->sum(fn($billet) => $billet->evenement->tarif->montant ?? 0);
 
-            return [
-                'id' => $payment->id,
-                'type' => $payment->type,
-                'client' => $payment->billets->first()->client->prenom ?? 'Client supprimé',
-                'montant_total' => $total,
-                'evenements' => $payment->billets
-                    ->map(fn($b) => [
-                        'id' => $b->evenement->id,
-                        'titre' => $b->evenement->titre,
-                    ])
-                    ->unique('id')
-                    ->values()
-                    ->toArray(),
-                'date_de_payment' => $payment->date_de_payment,
-                'statut' => $payment->statut,
-            ];
-        });
+        // Somme des billets non utilisés du paiement
+        $nonUtilise = $payment->billets
+            ->filter(fn($billet) => ($billet->etat ?? '') === 'non utilisé')
+            ->sum(fn($billet) => $billet->evenement->tarif->montant ?? 0);
 
-        return response()->json($paymentsData);
-    }
+        return [
+            'id' => $payment->id,
+            'type' => $payment->type,
+            'client' => $payment->billets->first()?->client?->prenom ?? 'Client supprimé',
+            'montant_total' => $total,
+            'reste' => $nonUtilise, // ✅ reste correct par paiement
+            'evenements' => $payment->billets
+                ->map(fn($b) => [
+                    'id' => $b->evenement->id,
+                    'titre' => $b->evenement->titre,
+                ])
+                ->unique('id')
+                ->values()
+                ->toArray(),
+            'date_de_payment' => $payment->date_de_payment,
+            'statut' => $payment->statut,
+        ];
+    });
+
+    return response()->json($paymentsData);
+}
     public function store(Request $request)
     {
         $numero = $request->numero ?? $request->user()->telephone;
