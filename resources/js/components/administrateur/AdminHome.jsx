@@ -12,6 +12,7 @@ import AdminPayements from './AdminPayments';
 import AdminSuperUsers from './AdminSuperUsers';
 import AdminSuperEvents from './AdminSuperEvent';
 import AdminTariffs from './AdminTariffs';
+import AdminBillet from './AdminBillets';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -212,6 +213,9 @@ evenements.slice(-10).forEach(e => {
         if (user?.statut === 'administrateur') return <AdminUsers />;
         if (user?.statut === 'super_administrateur') return <AdminSuperUsers />;
         return <div className="text-gray-400">Accès non autorisé</div>;
+      case 'billets': 
+       if (user?.statut === 'administrateur') return <AdminBillet />;
+       if (user?.statut === 'super_administrateur') return null;
       case 'payments': return <AdminPayements />;
       case 'tariffs': return <AdminTariffs />;
       default: return renderDashboard();
@@ -250,6 +254,7 @@ evenements.slice(-10).forEach(e => {
                        user?.statut === 'super_utilisateur' ? 'Utilisateurs' : 'Utilisateurs',
                 icon: Users
               },
+              { key: 'billets', label: 'Billets', icon: Ticket },
               { key: 'payments', label: 'Paiements', icon: CreditCard },
               { key: 'tariffs', label: 'Tarifs', icon: DollarSign },
             ].map(tab => {

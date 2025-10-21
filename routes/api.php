@@ -71,3 +71,10 @@ Route::get('/evenements/admin/{id}', [EvenementController::class, 'evenementsPar
 // Routes pour Super Admin - Gestion des utilisateurs et événements
 Route::apiResource('superUsers', UtilisateurSuperAdminController::class);
 Route::apiResource('superEvents', EvenementSuperAdminController::class);
+
+
+// billets d’un événement pour un admin
+Route::get('/admin/billets', [BilletController::class, 'billetsParEvenement']);
+
+// suppression d’un billet
+Route::delete('/billets/{id}', [BilletController::class, 'destroy']);
