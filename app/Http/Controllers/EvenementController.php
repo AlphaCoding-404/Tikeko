@@ -10,19 +10,19 @@ class EvenementController extends Controller
     public function index()
     {
         // A modifier pour afficher que les évnéments avec le champs actif
-        $evenements = Evenement::with('tarif','staff','administrateur')->where('etat', 'actif')->get();
+        $evenements = Evenement::with('tarif', 'staff', 'administrateur')->where('etat', 'actif')->get();
         return response()->json($evenements);
     }
-     public function show($id)
+    public function show($id)
     {
-        $evenement = Evenement::with(['administrateur', 'tarif','staff'])->find($id);
+        $evenement = Evenement::with(['administrateur', 'tarif', 'staff'])->find($id);
 
         if (!$evenement) {
             return response()->json(['message' => 'Événement introuvable'], 404);
         }
 
         return response()->json($evenement);
-        }
+    }
     // Récupérer les événements liés à un organisateur
     public function mesEvenements($userId)
     {
@@ -35,5 +35,16 @@ class EvenementController extends Controller
             'data' => $evenements
         ], 200);
     }
-  
+     
+    //CE CONTROLLER RECUPERE LES EVENEMENTS D UN ADMINISTRATEUR ET SERT LE HOOK useUserEvenement.js
+    // Récupérer les événements où l'utilisateur connecté est administrateur
+public function getByParticipant($userId)
+{
+    $evenements = Evenement::where('administrateur_id', $userId)
+        ->with('tarif') // seulement la relation tarif
+        ->get();
+
+    return response()->json($evenements);
+}
+
 }

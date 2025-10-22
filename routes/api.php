@@ -73,8 +73,12 @@ Route::apiResource('superUsers', UtilisateurSuperAdminController::class);
 Route::apiResource('superEvents', EvenementSuperAdminController::class);
 
 
-// billets d’un événement pour un admin
+//CETTE ROUTE ALIMENTE LE HOOK useAdminBillet.js POUR AVOIR LES BILLETS PAR EVENEMENT POUR UN ADMINISTRATEUR
 Route::get('/admin/billets', [BilletController::class, 'billetsParEvenement']);
 
-// suppression d’un billet
+//CETTE ROUTE ALIMENTE LE HOOK useAdminBillet.js POUR SUPPRIMER UN BILLET
 Route::delete('/billets/{id}', [BilletController::class, 'destroy']);
+
+//CETTE ROUTE ALIEMENTE LE HOOK useUserEvenement.js POUR AVOIR LES EVENEMENTS D'UN ADMINISTRATEUR
+Route::get('/evenements/participant/{id}', [EvenementController::class, 'getByParticipant']);
+

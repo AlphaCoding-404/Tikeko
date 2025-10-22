@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect } from "react";
 import { Trash2 } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
-import useEvenement from "../../hooks/useEvenement";
+import useUserEvenement from "../../hooks/useUserEvenement";
 import { useAdminBillet } from "../../hooks/useAdminBillet";
 
 export default function AdminBillet() {
@@ -11,7 +11,7 @@ export default function AdminBillet() {
   const [ticketToDelete, setTicketToDelete] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
-  const { evenements, loading: loadingEvents } = useEvenement(user?.id);
+  const { evenements, loading: loadingEvents } = useUserEvenement(user?.id);
   const { billets, loading: loadingBillets, deleteBillet } = useAdminBillet(selectedEvent?.id);
 
   useEffect(() => {
