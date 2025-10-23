@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://large-touring-sage-classroom.trycloudflare.com/api";
+const API_URL = "https://tikeko.inovatic.mg/api";
 
 export const getBilletsByEvent = async (eventId) => {
   try {
