@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://foilable-imbricative-leota.ngrok-free.dev/api"; // adapte si besoin
+const API_URL = "https://dat-hybrid-summary-pubmed.trycloudflare.com/api"; // adapte si besoin
 
 export const getOrganisateurEvents = async (userId) => {
   try {

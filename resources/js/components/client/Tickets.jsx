@@ -87,12 +87,6 @@ export default function Ticket({ billet }) {
                   <h2 className="text-xl font-bold">{ticket.evenement?.titre}</h2>
                   <p className="text-blue-100 text-sm">#{ticket.id}</p>
                 </div>
-                <button
-                  onClick={() => handleDownload(ticket.id)}
-                  className="bg-white/20 hover:bg-white/30 p-2 rounded-lg transition"
-                >
-                  <Download className="w-5 h-5" />
-                </button>
               </div>
 
               <div className="flex justify-center mb-6">
@@ -127,7 +121,7 @@ export default function Ticket({ billet }) {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-blue-100">Prix</p>
-                  <p className="font-medium">{ticket.evenement?.tarif?.montant}</p>
+                  <p className="font-medium">{ticket.evenement?.tarif?.montant.toLocaleString("fr-FR")} MGA</p>
                 </div>
               </div>
             </div>

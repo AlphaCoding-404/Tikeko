@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://foilable-imbricative-leota.ngrok-free.dev/api",
+  baseURL: "https://dat-hybrid-summary-pubmed.trycloudflare.com/api",
 });
 
 // Intercepteur pour attacher le token à chaque requête

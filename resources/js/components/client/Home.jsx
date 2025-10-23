@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge, setRecharge] = useState(true);
-  const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/";
+  const baseUrl = "https://dat-hybrid-summary-pubmed.trycloudflare.com/storage/";
   // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -134,7 +134,7 @@ export default function Home() {
               <Ticket className="w-5 h-5 text-white" />
             </div>
             <h1 className="text-xl font-extrabold text-white tracking-wide">
-              TicketEvent
+              Tikeko
             </h1>
           </Link>
 
@@ -659,7 +659,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-white text-lg font-bold mb-4 flex items-center">
-                <Ticket className="w-5 h-5 mr-2 text-blue-400" /> TicketEvent
+                <Ticket className="w-5 h-5 mr-2 text-blue-400" /> Tikeko
               </h3>
               <p className="text-sm mb-4">Votre plateforme de réservation d'événements à Madagascar</p>
               <div className="flex space-x-4">
@@ -683,8 +683,8 @@ export default function Home() {
               <ul className="space-y-2">
                 <li><Link to="/" className="text-sm hover:text-white transition">Accueil</Link></li>
                 <li><Link to="/events" className="text-sm hover:text-white transition">Événements</Link></li>
-                <li><Link to="/tickets" className="text-sm hover:text-white transition">Mes billets</Link></li>
-                <li><Link to="/profile" className="text-sm hover:text-white transition">Mon profil</Link></li>
+                <li><Link to="#" className="text-sm hover:text-white transition">Mes billets</Link></li>
+                <li><Link to="#" className="text-sm hover:text-white transition">Mon profil</Link></li>
               </ul>
             </div>
 
@@ -702,23 +702,14 @@ export default function Home() {
               <h4 className="text-white text-sm font-semibold mb-4 uppercase tracking-wider">Moyens de paiement</h4>
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-gray-800 rounded p-2 text-center">
-                  <span className="text-xs">Mvola</span>
-                </div>
-                <div className="bg-gray-800 rounded p-2 text-center">
-                  <span className="text-xs">Orange Money</span>
-                </div>
-                <div className="bg-gray-800 rounded p-2 text-center">
-                  <span className="text-xs">Airtel Money</span>
-                </div>
-                <div className="bg-gray-800 rounded p-2 text-center">
-                  <span className="text-xs">VISA</span>
+                  <span className="text-xs">Sur place</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="border-t border-gray-800 mt-8 pt-8 text-sm text-center">
-            <p>© 2025 TicketEvent. Tous droits réservés.</p>
+            <p>© 2025 Tikeko. Tous droits réservés.</p>
           </div>
         </div>
       </footer>

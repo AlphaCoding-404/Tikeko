@@ -69,7 +69,7 @@ export default function Payment() {
           <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <Check className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-2xl font-bold mb-4">Paiement Réussi!</h2>
+          <h2 className="text-2xl font-bold mb-4">Réservation Réussi!</h2>
           <p className="text-gray-300 mb-6">
             Vous avez réservé {quantity} billet{quantity > 1 ? "s" : ""} avec
             succès. Vous allez être redirigé vers votre premier billet.
@@ -87,7 +87,7 @@ export default function Payment() {
         <button onClick={() => navigate("/")} className="p-2 mr-2">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-semibold">Finaliser le paiement</h1>
+        <h1 className="text-xl font-semibold">Finaliser la réservation</h1>
       </div>
 
       <div className="container mx-auto px-4 py-6 max-w-2xl">
@@ -138,7 +138,7 @@ export default function Payment() {
           </div>
         </motion.div>
 
-        {/* Input numéro */}
+        {/* Input numéro 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -153,7 +153,7 @@ export default function Payment() {
             className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="034xxxxxxxx"
           />
-        </motion.div>
+        </motion.div>*/}
 
         {/* Méthodes de paiement */}
         <motion.div
@@ -164,7 +164,7 @@ export default function Payment() {
         >
           <h3 className="font-semibold mb-4">Méthode de paiement</h3>
           <div className="space-y-3">
-            {["Mvola", "Orange Money", "Airtel Money", "Visa"].map((method) => (
+            {["Sur place"].map((method) => (
               <div
                 key={method}
                 className={`flex items-center p-3 rounded-lg border-2 cursor-pointer transition ${
@@ -201,7 +201,7 @@ export default function Payment() {
               Traitement en cours...
             </div>
           ) : (
-            `Payer ${total.toLocaleString("fr-FR")} MGA`
+            `Réserver ${total.toLocaleString("fr-FR")} MGA`
           )}
         </motion.button>
 
@@ -216,7 +216,7 @@ export default function Payment() {
         className="flex items-center justify-center text-sm text-gray-500 mb-6"
       >
         <Shield className="w-4 h-4 mr-2 text-green-400" />
-        <span>Paiement 100% sécurisé et crypté</span>
+        <span>Réservation 100% sécurisé et crypté</span>
       </motion.div>
     </div>
   );
