@@ -69,9 +69,9 @@ export default function AdminEvents() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "active": return "text-green-400 bg-green-900/20";
-      case "draft": return "text-yellow-400 bg-yellow-900/20";
-      case "cancelled": return "text-red-400 bg-red-900/20";
+      case "actif": return "text-green-400 bg-green-900/20";
+      case "en approbation": return "text-yellow-400 bg-yellow-900/20";
+      case "inactif": return "text-red-400 bg-red-900/20";
       default: return "text-gray-400 bg-gray-900/20";
     }
   };
@@ -101,23 +101,23 @@ export default function AdminEvents() {
         <table className="w-full text-left table-fixed border-collapse">
           <thead>
             <tr className="border-b border-gray-700">
-              <th className="pb-3 text-gray-400 w-1/6">Événement</th>
-              <th className="pb-3 text-gray-400 w-1/12">Date</th>
-              <th className="pb-3 text-gray-400 w-1/12">Lieu</th>
-              <th className="pb-3 text-gray-400 w-2/6">Staff</th>
-              <th className="pb-3 text-gray-400 w-1/12">Statut</th>
-              <th className="pb-3 text-gray-400 w-1/12">Places</th>
-              <th className="pb-3 text-gray-400 w-1/12">Actions</th>
+              <th className="pb-3 px-3 text-gray-400 w-2/12">Événement</th>
+              <th className="pb-3 px-3 text-gray-400 w-1/12">Date</th>
+              <th className="pb-3 px-3 text-gray-400 w-2/12">Lieu</th>
+              <th className="pb-3 px-3 text-gray-400 w-3/12">Staff</th>
+              <th className="pb-3 px-3 text-gray-400 w-1/12">Statut</th>
+              <th className="pb-3 px-3 text-gray-400 w-1/12">Places</th>
+              <th className="pb-3 px-3 text-gray-400 w-1/12">Actions</th>
             </tr>
           </thead>
           <tbody>
             {paginatedEvents.map((event) => (
-              <tr key={event.id} className="border-b border-gray-800">
-                <td className="py-4 text-white truncate">{event.titre}</td>
-                <td className="py-4 text-gray-300">{event.dateEvenement}</td>
-                <td className="py-4 text-gray-300">{event.lieu}</td>
+              <tr key={event.id} className="border-b border-gray-800 hover:bg-gray-800/40 transition">
+                <td className="py-4 px-3 text-white break-words whitespace-normal">{event.titre}</td>
+                <td className="py-4 px-3 text-gray-300">{event.dateEvenement}</td>
+                <td className="py-4 px-3 text-gray-300 break-words whitespace-normal">{event.lieu}</td>
                 <td
-                  className="py-4 text-gray-300 truncate"
+                  className="py-4 px-4 text-gray-300 break-words whitespace-normal"
                   title={event.staff.map((s) => `${s.nom} ${s.prenom}`).join(", ")}
                 >
                   {event.staff.length > 5
@@ -127,13 +127,13 @@ export default function AdminEvents() {
                       .join(", ")} et ${event.staff.length - 5} autres`
                     : event.staff.map((s) => `${s.nom} ${s.prenom}`).join(", ")}
                 </td>
-                <td className="py-4">
+                <td className="py-4 px-3">
                   <span className={`px-2 py-1 rounded-full text-xs ${getStatusColor(event.etat)}`}>
                     {event.etat}
                   </span>
                 </td>
-                <td className="py-4 text-gray-300">{event.nombre_de_place}</td>
-                <td className="py-4 flex space-x-2">
+                <td className="py-4 px-3 text-gray-300">{event.nombre_de_place}</td>
+                <td className="py-4 px-3 flex space-x-2">
                   <button onClick={() => openModal("voir", event)} className="p-1 text-gray-400 hover:text-blue-400">
                     <Eye size={16} />
                   </button>

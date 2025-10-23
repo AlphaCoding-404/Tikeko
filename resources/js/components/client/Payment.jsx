@@ -87,7 +87,7 @@ export default function Payment() {
         <button onClick={() => navigate("/")} className="p-2 mr-2">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-semibold">Finaliser le paiement</h1>
+        <h1 className="text-xl font-semibold">Finaliser la réservation</h1>
       </div>
 
       <div className="container mx-auto px-4 py-6 max-w-2xl">
@@ -164,7 +164,7 @@ export default function Payment() {
         >
           <h3 className="font-semibold mb-4">Méthode de paiement</h3>
           <div className="space-y-3">
-            {["Mvola", "Orange Money", "Airtel Money", "Visa"].map((method) => (
+            {["Sur place","Mvola", "Orange Money", "Airtel Money", "Visa"].map((method) => (
               <div
                 key={method}
                 className={`flex items-center p-3 rounded-lg border-2 cursor-pointer transition ${

@@ -127,7 +127,7 @@ export default function Ticket({ billet }) {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-blue-100">Prix</p>
-                  <p className="font-medium">{ticket.evenement?.tarif?.montant}</p>
+                  <p className="font-medium">{ticket.evenement?.tarif?.montant.toLocaleString("fr-FR")} MGA</p>
                 </div>
               </div>
             </div>

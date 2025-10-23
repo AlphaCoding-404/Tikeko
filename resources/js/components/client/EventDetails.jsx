@@ -17,7 +17,7 @@ export default function EventDetails() {
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
   const { tickets } = useTickets();
-  const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/";
+  const baseUrl = "https://large-touring-sage-classroom.trycloudflare.com/storage/";
 
   // Vérifier le nombre de tickets liés à cet événement
   const eventTickets = tickets?.filter((t) => t.evenement_id === Number(id)) || [];
@@ -84,10 +84,6 @@ export default function EventDetails() {
             <Link to="/" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
               <HomeIcon className="w-4 h-4" />
               <span>Accueil</span>
-            </Link>
-            <Link to="/events" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
-              <Calendar className="w-4 h-4" />
-              <span>Événements</span>
             </Link>
             <Link to="/tickets" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
               <Ticket className="w-4 h-4" />

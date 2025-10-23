@@ -175,7 +175,7 @@ export default function OrganisateurDashboard() {
                 disabled={scanning || !selectedEvent}
                 className="w-full bg-blue-600 hover:bg-blue-700 py-2 rounded font-medium disabled:opacity-50"
               >
-                {scanning ? "⏳ Scan en cours..." : "Scanner le ticket"}
+                {scanning ? "⏳ Scan en cours..." : "Scanner manuellement"}
               </button>
 
               {/* Scan caméra */}

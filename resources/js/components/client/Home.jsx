@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge, setRecharge] = useState(true);
-  const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/";
+  const baseUrl = "https://large-touring-sage-classroom.trycloudflare.com/storage/";
   // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -134,7 +134,7 @@ export default function Home() {
               <Ticket className="w-5 h-5 text-white" />
             </div>
             <h1 className="text-xl font-extrabold text-white tracking-wide">
-              TicketEvent
+              Tikeko
             </h1>
           </Link>
 
@@ -144,10 +144,10 @@ export default function Home() {
               <HomeIcon className="w-4 h-4" />
               <span>Accueil</span>
             </Link>
-            <Link to="/events" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
+            <a href="#section-evenements" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
               <Calendar className="w-4 h-4" />
               <span>Événements</span>
-            </Link>
+            </a>
             {user ? (
               <>
                 <Link to="/tickets" className="flex items-center space-x-1 hover:text-white transition hover:scale-105">
@@ -412,8 +412,8 @@ export default function Home() {
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-5 py-2.5 rounded-full text-sm md:text-base font-medium transition-all ${activeCategory === cat
-                    ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
-                    : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
+                  : "bg-gray-800 text-gray-300 hover:bg-gray-700"
                   }`}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -565,7 +565,7 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 1.6 }}
         >
-          <div className="flex justify-between items-center mb-6">
+          <div id="section-evenements" className="flex justify-between items-center mb-6">
             <h2 id="all-events" className="text-2xl md:text-3xl font-bold">Tous les événements</h2>
             <div className="text-sm text-gray-400">
               {filteredEvents.length} {filteredEvents.length === 1 ? 'événement' : 'événements'} trouvés
@@ -659,7 +659,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-white text-lg font-bold mb-4 flex items-center">
-                <Ticket className="w-5 h-5 mr-2 text-blue-400" /> TicketEvent
+                <Ticket className="w-5 h-5 mr-2 text-blue-400" /> Tikeko
               </h3>
               <p className="text-sm mb-4">Votre plateforme de réservation d'événements à Madagascar</p>
               <div className="flex space-x-4">
@@ -684,7 +684,6 @@ export default function Home() {
                 <li><Link to="/" className="text-sm hover:text-white transition">Accueil</Link></li>
                 <li><Link to="/events" className="text-sm hover:text-white transition">Événements</Link></li>
                 <li><Link to="/tickets" className="text-sm hover:text-white transition">Mes billets</Link></li>
-                <li><Link to="/profile" className="text-sm hover:text-white transition">Mon profil</Link></li>
               </ul>
             </div>
 
@@ -701,6 +700,9 @@ export default function Home() {
             <div>
               <h4 className="text-white text-sm font-semibold mb-4 uppercase tracking-wider">Moyens de paiement</h4>
               <div className="grid grid-cols-2 gap-2">
+                <div className="bg-gray-800 rounded p-2 text-center">
+                  <span className="text-xs">Sur place</span>
+                </div>
                 <div className="bg-gray-800 rounded p-2 text-center">
                   <span className="text-xs">Mvola</span>
                 </div>
