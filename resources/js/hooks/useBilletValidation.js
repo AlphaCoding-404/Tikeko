@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API_URL = "https://tikeko.inovatic.mg/api"; // adapter si besoin
+const API_URL = "https://recette.inovatic.mg/api"; // adapter si besoin
 
 export const useBilletValidation = () => {
   const [loading, setLoading] = useState(false);

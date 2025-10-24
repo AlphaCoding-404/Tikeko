@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://tikeko.inovatic.mg/api",
+  baseURL: "https://recette.inovatic.mg/api",
 });
 
 // Intercepteur pour attacher le token à chaque requête

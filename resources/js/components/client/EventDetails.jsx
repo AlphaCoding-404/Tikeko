@@ -17,7 +17,7 @@ export default function EventDetails() {
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
   const { tickets } = useTickets();
-  const baseUrl = "https://tikeko.inovatic.mg/storage/";
+  const baseUrl = "https://recette.inovatic.mg/storage/";
 
   // Vérifier le nombre de tickets liés à cet événement
   const eventTickets = tickets?.filter((t) => t.evenement_id === Number(id)) || [];

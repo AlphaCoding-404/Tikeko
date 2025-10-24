@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge, setRecharge] = useState(true);
-  const baseUrl = "https://tikeko.inovatic.mg/storage/";
+  const baseUrl = "https://recette.inovatic.mg/storage/";
   // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 

@@ -4,7 +4,7 @@ import { useState, useEffect} from "react";
 import api from "../../../AdminAxios";
 
 export default function ModalVoirEvenement({ event, onClose }) {
-  const baseUrl = "https://foilable-imbricative-leota.ngrok-free.dev/storage/"
+  const baseUrl = "https://recette.inovatic.mg/storage/"
   const [organisateurs, setOrganisateurs] = useState([]);
 
    useEffect(() => {

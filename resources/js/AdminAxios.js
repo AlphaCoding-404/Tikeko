@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://tikeko.inovatic.mg/api", // ton backend Laravel
+  baseURL: "https://recette.inovatic.mg/api", // ton backend Laravel
   headers: {
     "Accept": "application/json",
   },

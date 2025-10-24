@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://tikeko.inovatic.mg/api";
+const API_URL = "https://recette.inovatic.mg/api";
 
 export const getBilletsByEvent = async (eventId) => {
   try {
