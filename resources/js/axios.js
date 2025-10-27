@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://large-touring-sage-classroom.trycloudflare.com/api",
+  baseURL: "https://westminster-webmaster-participation-moved.trycloudflare.com/api",
 });
 
 // Intercepteur pour attacher le token à chaque requête

@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://large-touring-sage-classroom.trycloudflare.com/api"; // adapte si besoin
+const API_URL = "https://westminster-webmaster-participation-moved.trycloudflare.com/api"; // adapte si besoin
 
 export const getOrganisateurEvents = async (userId) => {
   try {

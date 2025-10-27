@@ -22,7 +22,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [recharge, setRecharge] = useState(true);
-  const baseUrl = "https://large-touring-sage-classroom.trycloudflare.com/storage/";
+  const baseUrl = "https://westminster-webmaster-participation-moved.trycloudflare.com/storage/";
   // ===== DONNÉES DES ÉVÉNEMENTS =====
   const { evenements, loading, error } = useEvenement();
 
@@ -720,7 +720,7 @@ export default function Home() {
           </div>
 
           <div className="border-t border-gray-800 mt-8 pt-8 text-sm text-center">
-            <p>© 2025 TicketEvent. Tous droits réservés.</p>
+            <p>© 2025 Tikeko. Tous droits réservés.</p>
           </div>
         </div>
       </footer>

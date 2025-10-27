@@ -17,7 +17,7 @@ export default function EventDetails() {
   const [isFavorite, setIsFavorite] = useState(false);
   const { evenement, loading } = useEventDetails(id)
   const { tickets } = useTickets();
-  const baseUrl = "https://large-touring-sage-classroom.trycloudflare.com/storage/";
+  const baseUrl = "https://westminster-webmaster-participation-moved.trycloudflare.com/storage/";
 
   // Vérifier le nombre de tickets liés à cet événement
   const eventTickets = tickets?.filter((t) => t.evenement_id === Number(id)) || [];
