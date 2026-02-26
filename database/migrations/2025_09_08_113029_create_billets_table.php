@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('qr_code')->unique();
             $table->string('etat');
-            $table->integer('nombre_de_personne');
             $table->timestamps();
         });
     }

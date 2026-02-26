@@ -23,30 +23,40 @@ class Evenement extends Model
         'evaluation',
         'etat',
         'nombre_de_place',
-        'organisateur_id',
-        'administration_id',
+        'administrateur_id',
+        'tarif_id'
     ];
-
-     public function org()
+    public function staff()
     {
-        return $this->belongsTo(Utilisateur::class, 'organisateur_id');
+        return $this->belongsToMany(Utilisateur::class, 'evenement_utilisateur', 'evenement_id', 'utilisateur_id')
+                    ->withPivot('role')
+                    ->withTimestamps();
     }
-
-    public function admin()
+    public function administrateur()
     {
-        return $this->belongsTo(Utilisateur::class, 'administration_id');
+        return $this->belongsTo(Utilisateur::class,'administrateur_id');
     }
      public function tarif()
     {
-        return $this->belongsTo(Tarif::class, 'tarif_id');
+        return $this->belongsTo(Tarif::class);
     }
-    public function evemement_id_for_billet()
+    public function billets()
     {
-        return $this->hasOne(Billet::class, 'evenement_id');
+        return $this->hasMany(Billet::class, 'evenement_id');
     }
-     public function evenement_id_for_payement()
+     public function payments()
     {
-        return $this->hasOne(Payment::class, 'evenement_id');
+        return $this->hasMany(Payment::class, 'evenement_id');
     }
+    public function organisateurs()
+    {
+        return $this->belongsToMany(
+            Utilisateur::class,
+            'evenement_utilisateur', // la table pivot
+            'evenement_id',
+            'utilisateur_id'
+        )->withPivot('role')
+        ->withTimestamps();
+   }
 }
 

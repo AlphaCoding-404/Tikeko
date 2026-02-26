@@ -13,7 +13,10 @@ class Payment extends Model
      [
         'type',
         'date_de_payment',
-        'client_id',
-        'billet_id'
+        'statut',
     ];
+    public function billets()
+   {
+     return $this->hasMany(Billet::class, 'payment_id');
+   }
 }

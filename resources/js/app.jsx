@@ -3,17 +3,18 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
-import PrivateRoute from "./components/client/PrivateRoute";
+import RoleProtectedRoute from "./components/client/PrivateRoute";
 
 import Home from "./components/client/Home";
 import Login from "./components/client/Login";
 import Register from "./components/client/Register";
 import EventDetails from "./components/client/EventDetails";
 import Tickets from "./components/client/Tickets";
-import Profile from "./components/client/Profile";
 import Payment from "./components/client/Payment";
 import OrganisateurDashboard from "./components/organisateur/OrgHome"
 import AdminDashboard from "./components/administrateur/AdminHome"
+import ForgotPassword from "./components/client/ForgotPassword";
+import ResetPassword from "./components/client/ResetPassword";
 
 
 import "slick-carousel/slick/slick.css";
@@ -28,52 +29,46 @@ function App() {
           <Route path="/"element={<Home />}/>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Routes protégées */}
           <Route path="/event/:id" element={<EventDetails />} />
           <Route
             path="/tickets"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute>
                 <Tickets />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
           <Route
-            path="/profile"
+            path="/payment/:id"
             element={
-              <PrivateRoute>
-                <Profile />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/payment/:eventId"
-            element={
-              <PrivateRoute>
+              <RoleProtectedRoute>
                 <Payment />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
            <Route
             path="/organisateur"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute roles={["organisateur", "administrateur","super_administrateur"]}>
                 <OrganisateurDashboard />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
            <Route
             path="/administrateur"
             element={
-              <PrivateRoute>
+              <RoleProtectedRoute roles={["administrateur", "super_administrateur"]}>
                 <AdminDashboard />
-              </PrivateRoute>
+              </RoleProtectedRoute>
             }
           />
 
           {/* Route inconnue → redirection */}
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" />} /> 
         </Routes>
       </Router>
     </AuthProvider>

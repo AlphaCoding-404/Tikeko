@@ -8,14 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class Billet extends Model
 {
     use HasFactory;
-     protected $fillable = ['qr_code','etat','nombre_de_personne','evenement_id','tarif_id'];
-    public function IDevenement()
+     protected $fillable = ['qr_code','etat','evenement_id','client_id','payment_id'];
+    public function evenement()
     {
         return $this->belongsTo(Evenement::class, 'evenement_id');
     }
-     public function billet_id_for_payment()
+    public function client()
     {
-        return $this->hasOne(Payment::class, 'billet_id');
+        return $this->belongsTo(Utilisateur::class, 'client_id');
+    }
+    public function payment()
+    {
+        return $this->belongsTo(Payment::class, 'payment_id'); // clé étrangère dans billets
     }
 
 }

@@ -1,12 +1,34 @@
-import { BarChart3, Users, Ticket, Calendar, DollarSign, TrendingUp, Bell, Settings, LogOut, CreditCard } from 'lucide-react';
+// pages/admin/AdminDashboard.jsx
+import {
+  BarChart3, Users, Ticket, Calendar, DollarSign, TrendingUp,
+  Bell, LogOut, CreditCard
+} from 'lucide-react';
+import { useMemo } from 'react';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import React, { useState, useEffect, useContext } from 'react';
 import AdminEvents from './AdminEvents';
 import AdminUsers from './AdminUsers';
+import AdminPayements from './AdminPayments';
+import AdminSuperUsers from './AdminSuperUsers';
+import AdminSuperEvents from './AdminSuperEvent';
+import AdminTariffs from './AdminTariffs';
+import AdminBillet from './AdminBillets';
 import { AuthContext } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+
+// HOOKS
+import useEvenement from '../../hooks/useEvenement';
+import { useBilletsUtilises } from '../../hooks/useBilletHomeAdmin';
+import { useTotalUsers } from "../../hooks/useTotalUsers";
 
 export default function AdminDashboard() {
-  const { user } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const { count: totalUsers, loading: loadingUsers } = useTotalUsers();
 
+  // Hooks personnalisés
+  const { evenements, loading: loadingEvents } = useEvenement();
+  const { billets, totalMontants, loading: loadingBillets } = useBilletsUtilises(user?.id);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState({
     totalEvents: 0,
@@ -17,112 +39,160 @@ export default function AdminDashboard() {
   const [recentActivities, setRecentActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setTimeout(() => {
-      setStats({
-        totalEvents: 24,
-        totalTickets: 1542,
-        totalRevenue: 45800,
-        totalUsers: 367
+  // Ventes aujourd'hui
+  const ventesAujourdHui = billets.filter(b => {
+    const dateBillet = new Date(b.created_at);
+    const today = new Date();
+    return dateBillet.getFullYear() === today.getFullYear() &&
+           dateBillet.getMonth() === today.getMonth() &&
+           dateBillet.getDate() === today.getDate();
+  }).length;
+
+  // Ventes des 7 derniers jours
+  const ventes7Jours = useMemo(() => {
+    const result = [];
+    const today = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date();
+      day.setDate(today.getDate() - i);
+
+      const count = billets.filter(b => {
+        const dateBillet = new Date(b.created_at);
+        return dateBillet.getFullYear() === day.getFullYear() &&
+               dateBillet.getMonth() === day.getMonth() &&
+               dateBillet.getDate() === day.getDate();
+      }).length;
+
+      result.push({
+        date: day.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+        ventes: count
       });
+    }
 
-      setRecentActivities([
-        { id: 1, type: 'purchase', user: 'RAKOTO Koto', event: 'Concert Jazz', amount: 25000, date: '2023-11-15 14:30' },
-        { id: 2, type: 'registration', user: 'RABE Be', event: null, date: '2023-11-15 13:15' },
-        { id: 3, type: 'event_creation', user: 'Admin System', event: 'Festival Culinaire', date: '2023-11-15 10:45' }
-      ]);
+    return result;
+  }, [billets]);
 
-      setLoading(false);
-    }, 1000);
-  }, []);
+  // Activités récentes
+  useEffect(() => {
+    if (!evenements || !billets) return;
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: 'MGA'
-    }).format(amount);
-  };
+    const recent = [];
 
+    // Billets vendus
+    billets.slice(-10).forEach(b => {
+      recent.push({
+        id: `billet-${b.id}`,
+        type: 'purchase',
+        user: b.client?.nom || 'Inconnu',
+        event: b.evenement?.titre || 'Événement inconnu',
+        amount: b.evenement?.tarif?.montant || 0,
+        date: b.created_at
+      });
+    });
+
+  // Événements créés
+evenements.slice(-10).forEach(e => {
+  recent.push({
+    id: `event-${e.id}`,
+    type: 'event_creation',
+    user: e.administrateur
+      ? `${e.administrateur.prenom} ${e.administrateur.nom}`
+      : `Admin #${e.administrateur_id.nom}`, // fallback si la relation n'est pas chargée
+    event: e.titre,
+    date: e.created_at
+  });
+});
+
+    recent.sort((a, b) => new Date(b.date) - new Date(a.date));
+    setRecentActivities(recent.slice(0, 10));
+  }, [evenements, billets, user]);
+
+  // Stats générales
+  useEffect(() => {
+    setStats({
+      totalEvents: evenements.filter(evt => evt.administrateur_id === user?.id).length,
+      totalTickets: billets.length,
+      totalRevenue: totalMontants,
+      totalUsers: totalUsers // <-- utilise totalOrganisateurs ici
+    });
+
+    setLoading(loadingEvents || loadingBillets );
+  }, [evenements, billets, totalMontants, loadingEvents, loadingBillets, user]);
+
+  const formatCurrency = (amount) =>
+    new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'MGA' }).format(amount);
+
+  // Dashboard
   const renderDashboard = () => (
     <div className="space-y-6">
-      {/* Cartes de statistiques */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
-          <div className="flex items-center">
-            <div className="p-3 rounded-lg bg-blue-900/20 text-blue-400 mr-4">
-              <Calendar size={24} />
+      {/* Stat cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[
+          { label: 'Événements', value: stats.totalEvents, icon: Calendar, color: 'blue' },
+          { label: 'Billets Scannés', value: stats.totalTickets, icon: Ticket, color: 'green' },
+          { label: 'Revenu Total Scannés', value: formatCurrency(stats.totalRevenue), icon: DollarSign, color: 'amber' },
+          { label: 'Utilisateurs', value: stats.totalUsers, icon: Users, color: 'purple' }
+        ].map((stat, i) => {
+          const Icon = stat.icon;
+          return (
+            <div key={i} className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800 hover:scale-105 transition-transform min-w-0">
+              <div className="flex items-center">
+                <div className={`p-3 rounded-lg bg-${stat.color}-900/20 text-${stat.color}-400 mr-4 flex-shrink-0`}>
+                  <Icon size={24} />
+                </div>
+                <div className="truncate">
+                  <h3 className="text-2xl font-bold text-white truncate">{stat.value}</h3>
+                  <p className="text-gray-400 truncate">{stat.label}</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <h3 className="text-2xl font-bold text-white">{stats.totalEvents}</h3>
-              <p className="text-gray-400">Événements</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
-          <div className="flex items-center">
-            <div className="p-3 rounded-lg bg-green-900/20 text-green-400 mr-4">
-              <Ticket size={24} />
-            </div>
-            <div>
-              <h3 className="text-2xl font-bold text-white">{stats.totalTickets}</h3>
-              <p className="text-gray-400">Billets Vendus</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
-          <div className="flex items-center">
-            <div className="p-3 rounded-lg bg-amber-900/20 text-amber-400 mr-4">
-              <DollarSign size={24} />
-            </div>
-            <div>
-              <h3 className="text-2xl font-bold text-white">{formatCurrency(stats.totalRevenue)}</h3>
-              <p className="text-gray-400">Revenu Total</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
-          <div className="flex items-center">
-            <div className="p-3 rounded-lg bg-purple-900/20 text-purple-400 mr-4">
-              <Users size={24} />
-            </div>
-            <div>
-              <h3 className="text-2xl font-bold text-white">{stats.totalUsers}</h3>
-              <p className="text-gray-400">Utilisateurs</p>
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
-      {/* Graphiques et activités récentes */}
+      {/* Graphes et activités */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+        {/* Graphique ventes 7 derniers jours */}
+        <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800">
           <h3 className="text-lg font-semibold text-white mb-4">Ventes des 7 derniers jours</h3>
           <div className="h-64 bg-gray-800 rounded-lg flex items-center justify-center">
-            <TrendingUp size={48} className="text-gray-600" />
-            <span className="ml-2 text-gray-500">Graphique des ventes</span>
+            {ventes7Jours.length === 0 ? (
+              <div className="flex flex-col items-center justify-center text-gray-500">
+                <TrendingUp size={48} className="mb-2 text-gray-600" />
+                Aucune vente
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ventes7Jours}>
+                  <XAxis dataKey="date" stroke="#9CA3AF" />
+                  <YAxis allowDecimals={false} stroke="#9CA3AF" />
+                  <Tooltip formatter={(value) => `${value} billet(s)`} />
+                  <Bar dataKey="ventes" fill="#34D399" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
 
-        <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+        {/* Activités récentes */}
+        <div className="bg-gray-900 rounded-xl p-6 shadow-md border border-gray-800">
           <h3 className="text-lg font-semibold text-white mb-4">Activités Récentes</h3>
-          <div className="space-y-4">
+          <div className="space-y-4 overflow-auto max-h-96">
             {recentActivities.map(activity => (
-              <div key={activity.id} className="flex items-center p-3 bg-gray-800 rounded-lg">
-                <div className="flex-1">
-                  <p className="font-medium text-white">{activity.user}</p>
-                  <p className="text-sm text-gray-400">
+              <div key={activity.id} className="flex flex-col sm:flex-row sm:items-center p-3 bg-gray-800 rounded-lg border-l-4 border-blue-500">
+                <div className="flex-1 truncate">
+                  <p className="font-medium text-white truncate">{activity.user}</p>
+                  <p className="text-sm text-gray-400 truncate">
                     {activity.type === 'purchase' && `Achat billet: ${activity.event}`}
                     {activity.type === 'registration' && 'Nouvelle inscription'}
                     {activity.type === 'event_creation' && `Création événement: ${activity.event}`}
                   </p>
-                  <p className="text-xs text-gray-500">{activity.date}</p>
+                  <p className="text-xs text-gray-500 truncate">{new Date(activity.date).toLocaleString('fr-FR')}</p>
                 </div>
                 {activity.amount && (
-                  <div className="text-green-400 font-semibold">
-                    +{formatCurrency(activity.amount)}
+                  <div className="text-green-400 font-semibold mt-2 sm:mt-0 sm:ml-4 truncate">
+                    {formatCurrency(activity.amount)}
                   </div>
                 )}
               </div>
@@ -134,160 +204,100 @@ export default function AdminDashboard() {
   );
 
   const renderContent = () => {
-    switch(activeTab) {
-      case 'events':
-        return <AdminEvents />;
+    switch (activeTab) {
+      case 'events': 
+       if (user?.statut === 'administrateur') return <AdminEvents />;
+       if (user?.statut === 'super_administrateur') return <AdminSuperEvents />;
+        return <div className="text-gray-400">Accès non autorisé</div>;
       case 'users':
-        return <AdminUsers />
-      case 'payments':
-        return (
-          <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
-            <h2 className="text-xl font-bold text-white mb-6">Gestion des Paiements</h2>
-            <div className="text-gray-400 text-center py-12">
-              Historique des paiements à implémenter
-            </div>
-          </div>
-        );
-      case 'settings':
-        return (
-          <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
-            <h2 className="text-xl font-bold text-white mb-6">Paramètres</h2>
-            <div className="text-gray-400 text-center py-12">
-              Configuration système à implémenter
-            </div>
-          </div>
-        );
-      default:
-        return renderDashboard();
+        if (user?.statut === 'administrateur') return <AdminUsers />;
+        if (user?.statut === 'super_administrateur') return <AdminSuperUsers />;
+        return <div className="text-gray-400">Accès non autorisé</div>;
+      case 'billets': 
+       if (user?.statut === 'administrateur') return <AdminBillet />;
+       if (user?.statut === 'super_administrateur') return null;
+      case 'payments': return <AdminPayements />;
+      case 'tariffs': return <AdminTariffs />;
+      default: return renderDashboard();
     }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
   };
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-200">
-      {/* Header */}
-      <header className="bg-gray-900 shadow-lg border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-xl font-bold text-white">Bienvenue, {user?.nom} {user?.prenom}</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              <button className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white">
-                <Bell size={20} />
-              </button>
-              <button className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white">
-                <Settings size={20} />
-              </button>
-              <button className="flex items-center text-gray-400 hover:text-white">
-                <LogOut size={20} className="mr-2" />
-                Déconnexion
-              </button>
-            </div>
-          </div>
+      {/* Header fixe */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-gray-900 shadow-md border-b border-gray-800 flex justify-between items-center px-4 py-3 h-16">
+        <h1 className="text-xl font-bold text-white truncate">Bienvenue {user?.nom} {user?.prenom}</h1>
+        <div className="flex items-center space-x-3">
+          <button onClick={handleLogout} className="flex items-center text-gray-400 hover:text-white">
+            <LogOut size={20} className="mr-2" />
+            Déconnexion
+          </button>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar */}
-          <aside className="lg:w-64">
-            <nav className="space-y-2">
-              <button
-                onClick={() => setActiveTab('dashboard')}
-                className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-colors ${
-                  activeTab === 'dashboard'
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                    : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                }`}
-              >
-                <BarChart3 size={20} className="mr-3" />
-                Tableau de bord
-              </button>
+      {/* Contenu principal */}
+      <div className="flex flex-col lg:flex-row pt-16 min-h-screen">
+        {/* Sidebar */}
+        <aside className="bg-gray-900 lg:w-64 w-full flex-shrink-0 p-4 flex flex-col overflow-y-auto lg:h-screen">
+          <nav className="space-y-2 flex lg:flex-col flex-row overflow-x-auto lg:overflow-x-visible">
+            {[
+              { key: 'dashboard', label: 'Tableau de bord', icon: BarChart3 },
+              { key: 'events', label: 'Événements', icon: Calendar },
+              {
+                key: 'users',
+                label: user?.statut === 'administrateur' ? 'Organisateurs' :
+                       user?.statut === 'super_utilisateur' ? 'Utilisateurs' : 'Utilisateurs',
+                icon: Users
+              },
+              { key: 'billets', label: 'Billets', icon: Ticket },
+              { key: 'payments', label: 'Paiements', icon: CreditCard },
+              { key: 'tariffs', label: 'Tarifs', icon: DollarSign },
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`flex items-center px-4 py-3 rounded-lg text-left transition-colors whitespace-nowrap ${isActive
+                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md'
+                      : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                    }`}
+                >
+                  <Icon size={20} className="mr-3 flex-shrink-0" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
 
-              <button
-                onClick={() => setActiveTab('events')}
-                className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-colors ${
-                  activeTab === 'events'
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                    : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                }`}
-              >
-                <Calendar size={20} className="mr-3" />
-                Événements
-              </button>
-
-              <button
-                onClick={() => setActiveTab('users')}
-                className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-colors ${
-                  activeTab === 'users'
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                    : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                }`}
-              >
-                <Users size={20} className="mr-3" />
-                Utilisateurs
-              </button>
-
-              <button
-                onClick={() => setActiveTab('payments')}
-                className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-colors ${
-                  activeTab === 'payments'
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                    : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                }`}
-              >
-                <CreditCard size={20} className="mr-3" />
-                Paiements
-              </button>
-
-              <button
-                onClick={() => setActiveTab('settings')}
-                className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-colors ${
-                  activeTab === 'settings'
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                    : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                }`}
-              >
-                <Settings size={20} className="mr-3" />
-                Paramètres
-              </button>
-            </nav>
-
-            {/* Statistiques rapides */}
-            <div className="mt-8 p-4 bg-gray-900 rounded-lg shadow-lg border border-gray-800">
-              <h3 className="font-semibold text-white mb-3">Aperçu rapide</h3>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">Événements actifs</span>
-                  <span className="font-semibold text-white">8</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">Ventes aujourd'hui</span>
-                  <span className="font-semibold text-white">42</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">Nouveaux users</span>
-                  <span className="font-semibold text-white">15</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">ID Utilisateur</span>
-                  <span className="font-semibold text-white">{user?.id}</span>
-                </div>
+          {/* Quick Stats */}
+          <div className="mt-6 p-4 bg-gray-800 rounded-lg border border-gray-700 flex-shrink-0">
+            <h3 className="font-semibold text-white mb-3">Aperçu rapide</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-400">Ventes aujourd'hui</span>
+                <span className="font-semibold text-white">{ventesAujourdHui}</span>
               </div>
             </div>
-          </aside>
+          </div>
+        </aside>
 
-          {/* Main content */}
-          <main className="flex-1">
-            {loading ? (
-              <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-              </div>
-            ) : (
-              renderContent()
-            )}
-          </main>
-        </div>
+        {/* Main Content */}
+        <main className="flex-1 overflow-auto p-4 lg:p-6 min-w-0 min-h-0">
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            </div>
+          ) : (
+            renderContent()
+          )}
+        </main>
       </div>
     </div>
   );

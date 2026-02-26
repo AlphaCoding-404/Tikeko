@@ -17,6 +17,11 @@ class EvenementFactory extends Factory
      */
     public function definition(): array
     {
+        $adminIds = Utilisateur::where('statut', 'administrateur')->pluck('id')->toArray();
+        $randomAdminId = $this->faker->randomElement($adminIds);
+
+        $tarifIds = Tarif::pluck('id')->toArray();
+        $randomTarifId = $this->faker->randomElement($tarifIds);
         return [
             'titre' => $this->faker->sentence(3),
             'dateEvenement' => $this->faker->dateTimeBetween('+1 week', '+6 months')->format('Y-m-d'),
@@ -28,11 +33,10 @@ class EvenementFactory extends Factory
             'photoEvenement' => $this->faker->imageUrl(640, 480, 'event', true, 'Faker'),
             'videoEvenement' => $this->faker->optional()->url(),
             'evaluation' => $this->faker->randomFloat(1, 0, 5), // ex: note sur 5
-            'etat' => $this->faker->randomElement(['actif', 'annulé', 'reporté']),
+            'etat' => $this->faker->randomElement(['en approbation', 'actif', 'inactif']),
             'nombre_de_place' => $this->faker->numberBetween(50, 1000),
-            'organisateur_id' => Utilisateur::factory(), // lié à un user organisateur
-            'administrateur_id' => Utilisateur::factory(), // lié à un admin
-            'tarif_id' => Tarif::factory(), // lié à un tarif
+            'administrateur_id' => $randomAdminId,
+            'tarif_id' => $randomTarifId,
         ];
     }
 }

@@ -12,8 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('evenements', function (Blueprint $table) {
-            $table->unsignedBigInteger('organisateur_id');
-            $table->foreign('organisateur_id')->references('id')->on('utilisateurs')->onDelete('cascade');
             $table->unsignedBigInteger('administrateur_id');
             $table->foreign('administrateur_id')->references('id')->on('utilisateurs')->onDelete('cascade');
             $table->unsignedBigInteger('tarif_id');
@@ -27,8 +25,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('evenements', function (Blueprint $table) {
-            $table->dropForeign(['organisateur_id']);
-            $table->dropColumn('organisateur_id');
             $table->dropForeign(['administrateur_id']);
             $table->dropColumn('administrateur_id');
             $table->dropForeign(['tarif_id']);

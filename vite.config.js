@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite'
+import tailwindcss from '@tailwindcss/vite';
+
 
 export default defineConfig({
     plugins: [
@@ -12,13 +13,13 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-    server: {
-        host: '0.0.0.0',
-        port: 5173,
+  server: {
+        host: true,
         strictPort: true,
-        hmr: {
-            host: '10.0.0.141', // VOTRE IP LOCALE
-            protocol: 'ws'
-        },
+        https: true,  // <-- HTTPS activé
+        port: 5173,    // port dev React
     },
+    build: {
+    sourcemap: true, // ou false si tu ne veux pas générer les maps
+  }
 });
